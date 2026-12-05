@@ -70,10 +70,10 @@ class BaseChart:
         return fig
 
     def _get_theme_layout(self) -> dict:
-        """Return theme layout dict without 'title'/'font' to avoid kwarg collisions."""
+        """Return theme layout dict without keys that cause go.Layout() kwarg collisions."""
         layout = dict(self._theme.to_plotly_layout())
-        layout.pop('title', None)
-        layout.pop('font', None)
+        for key in ('title', 'font', 'xaxis', 'yaxis'):
+            layout.pop(key, None)
         return layout
 
     def _get_full_theme_layout(self) -> dict:

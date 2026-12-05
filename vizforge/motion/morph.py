@@ -117,7 +117,7 @@ class DataMorph:
             y = np.zeros(len(df), dtype=float)
 
         if self.size_col and self.size_col in df.columns:
-            sizes = df[self.size_col].values.astype(float)
+            sizes = np.nan_to_num(df[self.size_col].values.astype(float), nan=0.0)
             sizes = 8 + 24 * (sizes - sizes.min()) / (sizes.max() - sizes.min() + 1e-9)
         else:
             sizes = np.full(len(df), 12.0)

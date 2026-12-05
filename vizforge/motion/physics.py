@@ -246,11 +246,13 @@ class PhysicsLayout:
         y = np.nan_to_num(self.df[self.y_col].values.astype(float), nan=0.0)
 
         if avoid_overlap:
-            # Simple jitter/repulsion to separate overlapping points
             pos = np.column_stack([
                 (x - x.min()) / (x.max() - x.min() + 1e-9),
                 (y - y.min()) / (y.max() - y.min() + 1e-9),
             ])
+            # Seed deterministic jitter so identical points can repel each other
+            rng = np.random.default_rng(42)
+            pos += rng.uniform(-1e-4, 1e-4, pos.shape)
             for _ in range(50):
                 for i in range(len(pos)):
                     diffs = pos - pos[i]
