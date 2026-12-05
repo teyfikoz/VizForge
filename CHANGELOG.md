@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.1] - 2026-12-05
+
+### 🐛 BUG FIX: Pandas CategoricalDtype Deprecation
+
+#### Fixed
+- **DeprecationWarning in `insight_discovery.py`**: Replaced deprecated
+  `pd.api.types.is_categorical_dtype(series)` with
+  `isinstance(series.dtype, pd.CategoricalDtype)` per pandas 2.x guidelines.
+- Zero warnings on `pytest tests/` — 376 passed, 1 skipped.
+
+---
+
 ## [3.0.1] - 2025-12-23
 
 ### 🐛 BUG FIXES: Pandas Deprecation Warnings & Import Errors

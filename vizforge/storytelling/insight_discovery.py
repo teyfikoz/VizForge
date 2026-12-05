@@ -534,7 +534,7 @@ class InsightDiscovery:
     def _get_categorical_columns(self) -> list[str]:
         """Get categorical column names."""
         return [col for col in self.data.columns
-                if pd.api.types.is_categorical_dtype(self.data[col]) or
+                if isinstance(self.data[col].dtype, pd.CategoricalDtype) or
                 pd.api.types.is_object_dtype(self.data[col])]
 
     def _get_datetime_columns(self) -> list[str]:
