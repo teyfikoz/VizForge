@@ -85,7 +85,7 @@ class AnimationEngine:
             'duration': config.duration,
             'easing': config.easing,
             'ordering': config.ordering,
-            'redraw': config.redraw
+            # 'redraw' removed: not supported in Plotly 6.5+
         }
 
         # Apply to layout

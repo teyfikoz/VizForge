@@ -133,7 +133,9 @@ class Dashboard:
         """
         # Get figure from chart
         if isinstance(chart, BaseChart):
-            fig = chart.create_figure()
+            if chart.fig is None:
+                chart.create_figure()
+            fig = chart.fig
         else:
             fig = chart
 
@@ -141,10 +143,12 @@ class Dashboard:
         for trace in fig.data:
             self.fig.add_trace(trace, row=row, col=col)
 
-        # Update subplot title
+        # Update subplot title (guard against empty annotations)
         if title:
             subplot_idx = (row - 1) * self.cols + (col - 1)
-            self.fig.layout.annotations[subplot_idx].text = title
+            annotations = self.fig.layout.annotations
+            if annotations and subplot_idx < len(annotations):
+                annotations[subplot_idx].text = title
 
         self.components.append({
             'type': 'chart',
@@ -182,7 +186,8 @@ class Dashboard:
             domain={'x': [0, 1], 'y': [0, 1]}
         )
 
-        self.fig.add_trace(indicator, row=row, col=col)
+        # go.Indicator requires a domain-type subplot; add without row/col and position via domain
+        self.fig.add_trace(indicator)
 
         self.kpis.append({
             'label': label,

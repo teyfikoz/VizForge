@@ -45,6 +45,7 @@ class Config:
         'verbose': False,
         'strict_mode': False,
     }
+    _DEFAULTS = dict(_config)  # snapshot of original defaults — never mutated
 
     def __new__(cls):
         """Singleton pattern."""
@@ -109,7 +110,7 @@ class Config:
 
     def reset(self):
         """Reset configuration to defaults."""
-        self._config = self.__class__._config.copy()
+        self._config = self.__class__._DEFAULTS.copy()
 
     def load_from_file(self, filepath: str):
         """

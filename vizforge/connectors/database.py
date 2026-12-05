@@ -286,6 +286,7 @@ class SQLiteConnector(CachedConnector):
 
         try:
             data.to_sql(table, self.connection, if_exists=if_exists, index=False, **kwargs)
+            self._cache.clear()  # invalidate cache so next query sees fresh data
             return True
         except Exception as e:
             raise RuntimeError(f"Failed to write to SQLite: {e}")

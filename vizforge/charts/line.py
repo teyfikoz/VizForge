@@ -156,10 +156,11 @@ class LineChart(BaseChart):
 
             return x_data, y_data_list, names
 
-        # Handle arrays/lists
+        # Handle arrays/lists — treat data as y values when y is None
         else:
-            x_data = x if x is not None else list(range(len(y)))
-            y_data_list = [y]
+            y_vals = data if y is None else y
+            x_data = x if x is not None else list(range(len(y_vals)))
+            y_data_list = [y_vals]
             names = [name or "trace"]
             return x_data, y_data_list, names
 

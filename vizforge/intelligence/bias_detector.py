@@ -50,6 +50,9 @@ class VisualBiasDetector:
 
         This is a common manipulation that exaggerates differences.
         """
+        if len(data) == 0:
+            return {'type': 'axis_truncation', 'detected': False, 'severity': 'none',
+                    'explanation': '', 'recommendation': ''}
         data_min = np.min(data)
         data_max = np.max(data)
         data_range = data_max - data_min

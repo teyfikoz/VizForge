@@ -331,11 +331,17 @@ class InsightDiscovery:
         """Discover extreme value insights."""
         insights = []
 
+        if self.data.empty:
+            return insights
+
         for col in self.numeric_cols[:5]:
-            max_val = self.data[col].max()
-            min_val = self.data[col].min()
-            max_idx = self.data[col].idxmax()
-            min_idx = self.data[col].idxmin()
+            series = self.data[col].dropna()
+            if series.empty:
+                continue
+            max_val = series.max()
+            min_val = series.min()
+            max_idx = series.idxmax()
+            min_idx = series.idxmin()
 
             mean_val = self.data[col].mean()
             range_val = max_val - min_val

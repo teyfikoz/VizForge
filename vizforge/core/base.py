@@ -69,6 +69,15 @@ class BaseChart:
 
         return fig
 
+    def _get_theme_layout(self) -> dict:
+        """Return theme layout dict for subclasses that build go.Figure directly."""
+        return self._theme.to_plotly_layout()
+
+    def create_figure(self) -> go.Figure:
+        """Public method to create/reset the figure. Used by Dashboard and VideoExporter."""
+        self.fig = self._create_figure()
+        return self.fig
+
     def update_layout(self, **kwargs) -> 'BaseChart':
         """
         Update chart layout.
@@ -236,9 +245,9 @@ class BaseChart:
 
     def _export_json(self, filename: str) -> None:
         """Export chart configuration to JSON."""
-        import json
+        import plotly.io as pio
         with open(filename, 'w') as f:
-            json.dump(self.fig.to_dict(), f, indent=2)
+            f.write(pio.to_json(self.fig))
 
     def to_html(self, **kwargs) -> str:
         """

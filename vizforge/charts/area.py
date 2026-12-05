@@ -143,6 +143,7 @@ def area(
         >>> area(df, x='date', y='sales', title='Sales Over Time')
         >>> area(df, x='date', y=['product_a', 'product_b'], stacked=True)
     """
+    kwargs.pop('stackgroup', None)  # prevent duplicate-argument error
     chart = AreaChart(
         data=data,
         x=x,

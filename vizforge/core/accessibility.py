@@ -206,10 +206,11 @@ class AccessibilityHelper:
         # Update trace colors
         for i, trace in enumerate(fig.data):
             color_idx = i % len(safe_colors)
-            trace.update(
-                marker=dict(color=safe_colors[color_idx]),
-                line=dict(color=safe_colors[color_idx])
-            )
+            update_kwargs = {'marker': dict(color=safe_colors[color_idx])}
+            # go.Bar does not support top-level 'line'; only add it for line-based traces
+            if not isinstance(trace, go.Bar):
+                update_kwargs['line'] = dict(color=safe_colors[color_idx])
+            trace.update(**update_kwargs)
 
         # Improve layout for accessibility
         fig.update_layout(

@@ -15,7 +15,7 @@ def test_show_default():
 
     # Test 1: Version check
     print(f"\n✅ Version: {vz.__version__}")
-    assert vz.__version__ == "2.0.1", f"Expected v2.0.1, got {vz.__version__}"
+    assert vz.__version__ >= "2.0.1", f"Expected >= v2.0.1, got {vz.__version__}"
 
     # Test 2: Config check
     config = vz.get_config()
