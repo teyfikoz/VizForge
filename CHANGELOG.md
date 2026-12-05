@@ -4,13 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [3.4.1] - 2026-12-05
 
-### 🐛 BUG FIX: Pandas CategoricalDtype Deprecation
+### 🐛 BUG FIXES: API Corrections & Pandas Deprecation
 
 #### Fixed
 - **DeprecationWarning in `insight_discovery.py`**: Replaced deprecated
   `pd.api.types.is_categorical_dtype(series)` with
   `isinstance(series.dtype, pd.CategoricalDtype)` per pandas 2.x guidelines.
-- Zero warnings on `pytest tests/` — 376 passed, 1 skipped.
+- **README API corrections**: Fixed 4 incorrect code examples to match actual signatures:
+  - `NLQEngine(df).ask(query)` (not `NLQEngine().query(query, df)`)
+  - `forecast(series, periods)` (not `forecast(df, target=..., periods=...)`)
+  - `detect_trend(series)` → returns `.trend_type` / `.confidence` (not `.direction` / `.p_value`)
+  - `VisualBiasDetector.analyze_chart(metadata_dict)` → returns `.detected_biases` (not `.issues`)
+  - `ChartReasoningEngine.decide(df, x_col, y_col, intent)` → returns `.recommended` (not `.chart_type`)
+- Zero warnings on `pytest tests/` — 376 passed, 1 skipped, 0 warnings.
 
 ---
 

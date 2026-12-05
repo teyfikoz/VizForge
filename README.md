@@ -31,13 +31,13 @@ chart = vz.ask("Show revenue and cost trend as a line chart", df)
 chart.show()
 
 # Forecast next 3 months
-fc = vz.forecast(df, target="revenue", periods=3)
+fc = vz.forecast(df["revenue"], periods=3)
 fc.show()
 
 # Auto-discover insights
 insights = vz.discover_insights(df)
 for ins in insights:
-    print(ins.summary)
+    print(ins.description)
 ```
 
 ---
@@ -76,11 +76,9 @@ vz.ask("Compare Q1 vs Q2 performance", df).show()
 vz.ask("Which region had the highest growth?", df).show()
 
 # NLQ Engine directly
-nlq = vz.NLQEngine()
-result = nlq.query("Show correlation between price and sales", df)
-print(result.chart_type)     # scatter
-print(result.explanation)    # "Scatter plot chosen: 2 continuous variables, correlation question"
-result.chart.show()
+nlq = vz.NLQEngine(df)
+result = nlq.ask("Show correlation between price and sales")
+result.show()  # returns a chart object — call .show() to render
 ```
 
 ---
@@ -97,7 +95,7 @@ df = pd.DataFrame({
 })
 
 # Forecast next 90 days
-fc = vz.forecast(df, target="value", periods=90)
+fc = vz.forecast(df["value"], periods=90)
 fc.show()  # chart with confidence intervals
 
 # Use forecaster directly
@@ -107,10 +105,10 @@ future = forecaster.predict(90)
 print(future[["date", "predicted", "lower", "upper"]].tail())
 
 # Trend detection
-trend = vz.detect_trend(df, "value")
-print(trend.direction)     # "upward"
+trend = vz.detect_trend(df["value"])
+print(trend.trend_type)    # TrendType.UPWARD
 print(trend.slope)         # 0.32
-print(trend.p_value)       # 0.0001
+print(trend.confidence)    # 0.94
 
 # Anomaly detection
 anomalies = vz.detect_anomalies(df, "value", method="zscore", threshold=3.0)
@@ -134,7 +132,7 @@ df = pd.read_csv("quarterly_report.csv")
 # Discover insights automatically
 insights = vz.discover_insights(df)
 for ins in insights:
-    print(f"[{ins.type:15s}] {ins.summary}")
+    print(f"[{ins.type:15s}] {ins.description}")
     print(f"  Evidence: {ins.evidence}")
     print(f"  Confidence: {ins.confidence:.0%}")
 # [trend          ] Revenue grew 23% over the past 4 quarters
@@ -158,14 +156,17 @@ import vizforge as vz
 
 # Detect misleading visualization patterns
 detector = vz.VisualBiasDetector()
-report: vz.BiasReport = detector.analyze(df, chart_type="bar", y_col="revenue")
-for issue in report.issues:
-    print(f"  [{issue.severity}] {issue.description}")
-    print(f"  Recommendation: {issue.fix}")
-# [HIGH  ] Y-axis truncated at 95 (not zero) — inflates visual change by 8x
-#   Recommendation: Start Y-axis at 0 or label the break clearly
-# [MEDIUM] Cherry-picked date range omits Q4 decline
-#   Recommendation: Show full historical range
+report: vz.BiasReport = detector.analyze_chart({
+    "data":       df["revenue"].values,
+    "axis_min":   95,         # truncated y-axis start
+    "axis_max":   220,
+    "chart_type": "bar",
+})
+for bias in report.detected_biases:
+    print(f"  [{bias['severity'].upper()}] {bias['explanation']}")
+    print(f"  Recommendation: {bias['recommendation']}")
+# [HIGH] Y-axis doesn't start at zero (truncated by 79%), exaggerating differences
+#   Recommendation: Start Y-axis at 0 or clearly label the axis break
 ```
 
 ---
@@ -176,15 +177,15 @@ for issue in report.issues:
 import vizforge as vz
 
 engine = vz.ChartReasoningEngine()
-decision: vz.ChartDecision = engine.recommend(
+decision: vz.ChartDecision = engine.decide(
     df,
-    x="date", y="revenue",
-    question="How has revenue changed over time?"
+    x_col="date", y_col="revenue",
+    intent="How has revenue changed over time?"
 )
-print(decision.chart_type)    # "line"
+print(decision.recommended)   # "line"
 print(decision.confidence)    # 0.94
 print(decision.reasoning)     # "Time series with continuous y → line chart optimal"
-print(decision.alternatives)  # ["area", "bar"] with explanations
+print(decision.alternatives)  # list of alternative chart types with scores
 ```
 
 ---
