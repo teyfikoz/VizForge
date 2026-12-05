@@ -90,7 +90,7 @@ class GenerativeChart:
             "scale": max(0.1, min(2.0, float(np.abs(vals).mean()) / (float(np.abs(vals).mean()) + 1))),
             "freq1": max(1, min(13, int(len(num.columns) + 2))),
             "freq2": max(1, min(17, int(len(self.data) // max(1, len(num.columns)) % 10 + 3))),
-            "phase": float(np.abs(corr[0, -1] if corr.shape[0] > 1 else 0.5) * np.pi),
+            "phase": float(np.abs(np.nan_to_num(corr[0, -1] if corr.shape[0] > 1 else 0.5, nan=0.5)) * np.pi),
             "r": max(2, min(8, int(np.abs(stds.mean()) * 5 + 3) if not stds.isna().all() else 5)),
             "R": 10.0,
             "d": max(3, min(12, int(np.abs(means.mean()) * 3 + 5) if not means.isna().all() else 7)),

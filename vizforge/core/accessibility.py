@@ -230,12 +230,12 @@ class AccessibilityHelper:
         fig.update_xaxes(
             gridcolor='#E0E0E0',
             linecolor='#000000',
-            titlefont=dict(size=14, color='#000000')
+            title=dict(font=dict(size=14, color='#000000'))
         )
         fig.update_yaxes(
             gridcolor='#E0E0E0',
             linecolor='#000000',
-            titlefont=dict(size=14, color='#000000')
+            title=dict(font=dict(size=14, color='#000000'))
         )
 
         return fig

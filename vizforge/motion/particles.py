@@ -66,9 +66,16 @@ class ParticleField:
         self._init_particles()
 
     def _init_particles(self) -> None:
+        if self.df.empty:
+            self._particles = []
+            return
         num_cols = self.df.select_dtypes(include=np.number).columns.tolist()
-        x_col = self.x_col or (num_cols[0] if num_cols else self.df.columns[0])
-        y_col = self.y_col or (num_cols[1] if len(num_cols) > 1 else num_cols[0])
+        all_cols = self.df.columns.tolist()
+        x_col = self.x_col or (num_cols[0] if num_cols else all_cols[0] if all_cols else None)
+        y_col = self.y_col or (num_cols[1] if len(num_cols) > 1 else num_cols[0] if num_cols else all_cols[0] if all_cols else None)
+        if x_col is None or y_col is None:
+            self._particles = []
+            return
 
         try:
             xs = self.df[x_col].values.astype(float)

@@ -70,8 +70,24 @@ class BaseChart:
         return fig
 
     def _get_theme_layout(self) -> dict:
-        """Return theme layout dict for subclasses that build go.Figure directly."""
+        """Return theme layout dict without 'title'/'font' to avoid kwarg collisions."""
+        layout = dict(self._theme.to_plotly_layout())
+        layout.pop('title', None)
+        layout.pop('font', None)
+        return layout
+
+    def _get_full_theme_layout(self) -> dict:
+        """Return complete theme layout including title and font styling."""
         return self._theme.to_plotly_layout()
+
+    def _get_config(self) -> dict:
+        """Return chart config for recreation (used by VideoExporter)."""
+        return {
+            'title': self.title,
+            'theme': self._theme,
+            'width': self.width,
+            'height': self.height,
+        }
 
     def create_figure(self) -> go.Figure:
         """Public method to create/reset the figure. Used by Dashboard and VideoExporter."""

@@ -166,7 +166,7 @@ class ForceGraph:
                 x=[src.x, tgt.x, None],
                 y=[src.y, tgt.y, None],
                 mode="lines",
-                line=dict(width=width, color=f"rgba(100,150,255,{min(0.8, 0.2 + edge.strength * 0.3)})"),
+                line=dict(width=max(0.3, abs(width)), color=f"rgba(100,150,255,{max(0.05, min(0.8, 0.2 + edge.strength * 0.3))})"),
                 hoverinfo="skip",
                 showlegend=False,
             ))
@@ -239,8 +239,11 @@ class PhysicsLayout:
 
     def render(self, title: str = "Physics Layout",
                avoid_overlap: bool = True) -> "PhysicsLayout":
-        x = self.df[self.x_col].values.astype(float)
-        y = self.df[self.y_col].values.astype(float)
+        if self.df.empty or self.x_col not in self.df.columns or self.y_col not in self.df.columns:
+            self.fig = go.Figure(layout=go.Layout(title=title))
+            return self
+        x = np.nan_to_num(self.df[self.x_col].values.astype(float), nan=0.0)
+        y = np.nan_to_num(self.df[self.y_col].values.astype(float), nan=0.0)
 
         if avoid_overlap:
             # Simple jitter/repulsion to separate overlapping points
@@ -261,7 +264,7 @@ class PhysicsLayout:
 
         sizes = None
         if self.size_col and self.size_col in self.df.columns:
-            sv = self.df[self.size_col].values.astype(float)
+            sv = np.nan_to_num(self.df[self.size_col].values.astype(float), nan=0.0)
             sizes = 8 + 40 * (sv - sv.min()) / (sv.max() - sv.min() + 1e-9)
         else:
             sizes = np.full(len(x), 12.0)
@@ -305,3 +308,9 @@ class PhysicsLayout:
             self.render()
         self.fig.show()
         return self
+
+    def export(self, filename: str = "physics_layout.html") -> str:
+        if self.fig is None:
+            self.render()
+        self.fig.write_html(filename)
+        return filename

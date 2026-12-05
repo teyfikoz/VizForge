@@ -210,7 +210,7 @@ class CinematicScene:
 
         # Initial state
         first_shot = self.shots[0] if self.shots else None
-        if first_shot and first_shot.data is not None:
+        if first_shot and first_shot.data is not None and len(first_shot.data.columns) > 0:
             num = first_shot.data.select_dtypes(include=np.number)
             x_col = first_shot.data.columns[0]
             y_col = num.columns[0] if not num.empty else first_shot.data.columns[0]
@@ -320,7 +320,7 @@ class SceneDirector:
             self.df,
             effect="cascade_bars",
             duration=3.0,
-            title=f"{'↑ Growth' if y[-1] > y[0] else '↓ Decline'} — {abs(y[-1]/y[0]-1)*100:.1f}%",
+            title=f"{'↑ Growth' if y[-1] > y[0] else '↓ Decline'} — {abs(y[-1]/(y[0] if abs(y[0]) > 1e-9 else 1)-1)*100:.1f}%",
             subtitle="The full picture",
             color_accent="#48BB78" if y[-1] > y[0] else "#FC8181",
         )

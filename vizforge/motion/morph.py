@@ -100,16 +100,21 @@ class DataMorph:
         self.fig: go.Figure | None = None
 
     def _extract(self, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        if df.empty or len(df.columns) == 0:
+            return np.array([0.0]), np.array([0.0]), np.array([12.0]), np.array([0.0])
         num_cols = df.select_dtypes(include=np.number).columns.tolist()
         x_col = self.x_col or (df.columns[0] if len(df.columns) > 0 else None)
-        y_col = self.y_col or (num_cols[0] if num_cols else df.columns[0])
+        y_col = self.y_col or (num_cols[0] if num_cols else (df.columns[0] if len(df.columns) > 0 else None))
 
         try:
-            x = df[x_col].values.astype(float)
-        except (ValueError, TypeError):
+            x = df[x_col].values.astype(float) if x_col and x_col in df.columns else np.arange(len(df), dtype=float)
+        except (ValueError, TypeError, KeyError):
             x = np.arange(len(df), dtype=float)
 
-        y = df[y_col].values.astype(float)
+        try:
+            y = df[y_col].values.astype(float)
+        except (ValueError, TypeError, KeyError):
+            y = np.zeros(len(df), dtype=float)
 
         if self.size_col and self.size_col in df.columns:
             sizes = df[self.size_col].values.astype(float)
@@ -119,6 +124,7 @@ class DataMorph:
 
         if self.color_col and self.color_col in df.columns:
             vals = df[self.color_col].values.astype(float)
+            vals = np.nan_to_num(vals, nan=0.0)
             colors = (vals - vals.min()) / (vals.max() - vals.min() + 1e-9)
         else:
             colors = np.linspace(0.0, 1.0, len(df))
@@ -129,7 +135,11 @@ class DataMorph:
         sx, sy, ss, sc = self._extract(self.source)
         tx, ty, ts, tc = self._extract(self.target)
 
-        n = max(len(sx), len(tx))
+        n = max(len(sx), len(tx), 1)
+        if len(sx) == 0:
+            sx = sy = ss = sc = np.array([0.0])
+        if len(tx) == 0:
+            tx = ty = ts = tc = np.array([0.0])
         sx = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(sx)), sx)
         sy = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(sy)), sy)
         ss = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(ss)), ss)
@@ -165,8 +175,9 @@ class DataMorph:
             mf = self._interpolate(t, easing)
             frame_name = f"frame{i:03d}"
 
+            safe_colors = np.clip(mf.colors, 0.0, 1.0)
             colorscale_vals = [
-                f"hsl({int(c * 240)}, 80%, 55%)" for c in mf.colors
+                f"hsl({int(c * 240)}, 80%, 55%)" for c in safe_colors
             ]
 
             plotly_frames.append(go.Frame(
@@ -195,7 +206,7 @@ class DataMorph:
 
         # Initial frame
         mf0 = self._interpolate(0, easing)
-        c0 = [f"hsl({int(c * 240)}, 80%, 55%)" for c in mf0.colors]
+        c0 = [f"hsl({int(c * 240)}, 80%, 55%)" for c in np.clip(mf0.colors, 0.0, 1.0)]
 
         self.fig = go.Figure(
             data=[go.Scatter(

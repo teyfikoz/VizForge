@@ -38,7 +38,7 @@ class TransitionConfig:
     """
     transition_type: TransitionType = TransitionType.SMOOTH
     duration: int = 500
-    easing: str = 'ease-in-out'
+    easing: str = 'cubic-in-out'
     ordering: str = 'layout first'
     mode: str = 'immediate'
     redraw: bool = True
@@ -107,7 +107,7 @@ class AnimationEngine:
         data_states: list[dict[str, Any]],
         frame_duration: int = 500,
         transition_duration: int = 500,
-        easing: str = 'ease-in-out'
+        easing: str = 'cubic-in-out'
     ) -> list[go.Frame]:
         """
         Create animation frames from data states.
@@ -190,7 +190,7 @@ class AnimationEngine:
                                     'fromcurrent': True,
                                     'transition': {
                                         'duration': transition_duration,
-                                        'easing': 'ease-in-out'
+                                        'easing': 'cubic-in-out'
                                     },
                                     'mode': 'immediate'
                                 }
@@ -267,7 +267,7 @@ class AnimationEngine:
                 'visible': True,
                 'xanchor': 'right'
             },
-            'transition': {'duration': 500, 'easing': 'ease-in-out'},
+            'transition': {'duration': 500, 'easing': 'cubic-in-out'},
             'pad': {'b': 10, 't': 50},
             'len': slider_len,
             'x': x_position,
@@ -284,7 +284,7 @@ class AnimationEngine:
         fig: go.Figure,
         new_data: dict[str, Any],
         duration: int = 500,
-        easing: str = 'ease-in-out'
+        easing: str = 'cubic-in-out'
     ) -> go.Figure:
         """
         Smoothly update chart data with transition.
@@ -322,7 +322,7 @@ def apply_transition(
     fig: go.Figure,
     transition: str | TransitionType | TransitionConfig = 'smooth',
     duration: int = 500,
-    easing: str = 'ease-in-out'
+    easing: str = 'cubic-in-out'
 ) -> go.Figure:
     """
     Quick apply transition to figure.
@@ -364,7 +364,7 @@ def apply_transition(
 def create_transition(
     transition_type: str | TransitionType = 'smooth',
     duration: int = 500,
-    easing: str = 'ease-in-out',
+    easing: str = 'cubic-in-out',
     **kwargs
 ) -> TransitionConfig:
     """
