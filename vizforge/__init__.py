@@ -319,6 +319,25 @@ from .core.streaming import (
     stream_from_file,
 )
 
+# v3.5.0: Motion Design Engine — world's first data-driven motion design library
+try:
+    from .motion import (
+        DataMorph,
+        ParticleField,
+        PhysicsLayout,
+        ForceGraph,
+        GenerativeChart,
+        SpiroData,
+        LissajousData,
+        FractalData,
+        CinematicScene,
+        SceneDirector,
+        DataCinema,
+    )
+    _MOTION_AVAILABLE = True
+except ImportError:
+    _MOTION_AVAILABLE = False
+
 __all__ = [
     # Version
     "__version__",
@@ -579,4 +598,16 @@ __all__ = [
     "parallel_coordinates",
     "contour",
     "filled_contour",
+    # v3.5.0 Motion Design Engine
+    "DataMorph",
+    "ParticleField",
+    "PhysicsLayout",
+    "ForceGraph",
+    "GenerativeChart",
+    "SpiroData",
+    "LissajousData",
+    "FractalData",
+    "CinematicScene",
+    "SceneDirector",
+    "DataCinema",
 ]
