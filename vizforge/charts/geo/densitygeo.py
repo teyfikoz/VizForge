@@ -84,7 +84,7 @@ class DensityGeoMap(BaseChart):
         else:
             return col
 
-    def create_trace(self) -> go.Densitymapbox:
+    def create_trace(self) -> go.Densitymap:
         """Create Plotly Densitymapbox trace."""
 
         trace_args = {
@@ -98,7 +98,7 @@ class DensityGeoMap(BaseChart):
         if self.z_vals is not None:
             trace_args['z'] = self.z_vals
 
-        trace = go.Densitymapbox(**trace_args)
+        trace = go.Densitymap(**trace_args)
 
         return trace
 
@@ -112,7 +112,7 @@ class DensityGeoMap(BaseChart):
 
         layout = go.Layout(
             title=self.title,
-            mapbox=dict(
+            map=dict(
                 style='open-street-map',
                 center=dict(lat=center_lat, lon=center_lon),
                 zoom=3
