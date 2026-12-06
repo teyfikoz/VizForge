@@ -58,6 +58,44 @@ for ins in insights:
 | **Plugin System** | Extend with custom chart types, connectors, and renderers |
 | **Data Streaming** | Progressive rendering for infinite-size datasets |
 | **GPU Rendering** | WebGPU-accelerated charts (1000x faster than Plotly) |
+| **🤖 ML Chart Recommender** | GBM recommends optimal chart type from dataset structure — accuracy 85.8%, 8 chart types, lazy-loaded from HuggingFace Hub |
+
+## 🤖 ML Chart Type Recommender (v3.7.0)
+
+GBM classifier trained on 50K samples recommends the best chart type based on your dataset's
+structure. Complements the existing rule-based `Chart Reasoning` engine with an ML layer.
+
+```python
+from vizforge.ml_model import ChartRecommenderLoader
+
+loader = ChartRecommenderLoader()
+
+# Time series with single metric
+result = loader.recommend(
+    n_numeric_cols=1,
+    n_categorical_cols=0,
+    n_rows=365,
+    has_time_series=True,
+)
+print(result["recommended"])   # 'line'
+print(result["alternatives"])  # ['area', 'bar', 'scatter']
+
+# Geographic data
+result = loader.recommend(n_numeric_cols=3, has_geo=True, n_rows=200)
+print(result["recommended"])   # 'map'
+
+# High-dimensional numeric data
+result = loader.recommend(n_numeric_cols=12, n_categorical_cols=0, n_rows=5000)
+print(result["recommended"])   # 'heatmap'
+```
+
+**Model details:**
+- Features: n_numeric_cols, n_categorical_cols, log_n_rows, has_time_series, has_geo, n_unique_cats, has_negative, is_ratio_data
+- 8 chart types: bar, line, scatter, pie, heatmap, map, histogram, area
+- Algorithm: GradientBoostingClassifier (sklearn → ONNX)
+- Accuracy: **85.8%** | 50K synthetic samples
+- Model: [`teyfikoz/vizforge-chart-recommender`](https://huggingface.co/teyfikoz/vizforge-chart-recommender)
+- Lazy-loaded on first call → cached at `~/.cache/vizforge/`
 
 ---
 
