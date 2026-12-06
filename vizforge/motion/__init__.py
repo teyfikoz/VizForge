@@ -9,11 +9,11 @@ Usage:
     morph = DataMorph(df1, df2)
     morph.animate(duration=2.0, easing='spring').export('morph.html')
 """
+from .cinematic import CinematicScene, DataCinema, SceneDirector
+from .generative import FractalData, GenerativeChart, LissajousData, SpiroData
 from .morph import DataMorph
 from .particles import ParticleField
-from .physics import PhysicsLayout, ForceGraph
-from .generative import GenerativeChart, SpiroData, LissajousData, FractalData
-from .cinematic import CinematicScene, SceneDirector, DataCinema
+from .physics import ForceGraph, PhysicsLayout
 
 __all__ = [
     "DataMorph",

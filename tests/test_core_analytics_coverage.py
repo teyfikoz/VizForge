@@ -1,11 +1,11 @@
 """Targeted coverage tests for analytics, core, predictive, and visual_designer modules."""
-import pytest
-import pandas as pd
-import numpy as np
 import json
-import tempfile
 import os
+import tempfile
 
+import numpy as np
+import pandas as pd
+import pytest
 
 # ── analytics/aggregations.py ────────────────────────────────────────────────
 
@@ -281,7 +281,7 @@ def test_parameter_reset():
 
 
 def test_parameter_manager_add_get():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     p = Parameter("x", ParameterType.NUMBER, 5.0)
     manager.add_parameter(p)
@@ -290,7 +290,7 @@ def test_parameter_manager_add_get():
 
 
 def test_parameter_manager_set_value():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     p = Parameter("x", ParameterType.NUMBER, 5.0)
     manager.add_parameter(p)
@@ -299,7 +299,7 @@ def test_parameter_manager_set_value():
 
 
 def test_parameter_manager_set_values():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     manager.add_parameter(Parameter("a", ParameterType.NUMBER, 1.0))
     manager.add_parameter(Parameter("b", ParameterType.NUMBER, 2.0))
@@ -309,7 +309,7 @@ def test_parameter_manager_set_values():
 
 
 def test_parameter_manager_get_all_values():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     manager.add_parameter(Parameter("a", ParameterType.NUMBER, 1.0))
     manager.add_parameter(Parameter("b", ParameterType.STRING, "x"))
@@ -319,7 +319,7 @@ def test_parameter_manager_get_all_values():
 
 
 def test_parameter_manager_reset_all():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     p = Parameter("x", ParameterType.NUMBER, 5.0)
     manager.add_parameter(p)
@@ -343,7 +343,7 @@ def test_parameter_manager_set_value_not_found():
 
 
 def test_parameter_manager_remove():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     manager = ParameterManager()
     p = Parameter("x", ParameterType.NUMBER, 5.0)
     manager.add_parameter(p)
@@ -352,7 +352,7 @@ def test_parameter_manager_remove():
 
 
 def test_parameter_manager_change_listener():
-    from vizforge.analytics.parameters import Parameter, ParameterType, ParameterManager
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     changes = []
     manager = ParameterManager()
     p = Parameter("x", ParameterType.NUMBER, 5.0)
@@ -415,7 +415,7 @@ def test_calculated_field_create():
 
 
 def test_calculated_field_manager():
-    from vizforge.analytics.calculated_fields import CalculatedFieldManager, CalculatedField
+    from vizforge.analytics.calculated_fields import CalculatedField, CalculatedFieldManager
     manager = CalculatedFieldManager()
     field = CalculatedField("Growth", "[This Year] - [Last Year]")
     manager.add_field(field)
@@ -439,6 +439,7 @@ def test_rendering_engine_optimize_figure_none():
 
 def test_rendering_engine_optimize_figure_large():
     import plotly.graph_objects as go
+
     from vizforge.core.engine import RenderingEngine
     fig = go.Figure(data=[go.Scatter(x=[1, 2, 3], y=[1, 2, 3])])
     # Just test it doesn't crash (type update may fail on read-only prop, that's ok)
@@ -521,7 +522,7 @@ def test_plugin_with_metadata():
 
 
 def test_plugin_manager_register_get():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
+    from vizforge.core.plugins import Plugin, PluginManager, PluginMetadata
     class MyPlugin(Plugin):
         metadata = PluginMetadata("my-plugin", "1.0", "T", "desc", "chart", dependencies=[])
     manager = PluginManager()
@@ -531,7 +532,7 @@ def test_plugin_manager_register_get():
 
 
 def test_plugin_manager_register_duplicate():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
+    from vizforge.core.plugins import Plugin, PluginManager, PluginMetadata
     class MyPlugin2(Plugin):
         metadata = PluginMetadata("dup-plugin", "1.0", "T", "desc", "chart", dependencies=[])
     manager = PluginManager()
@@ -541,7 +542,7 @@ def test_plugin_manager_register_duplicate():
 
 
 def test_plugin_manager_unregister():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
+    from vizforge.core.plugins import Plugin, PluginManager, PluginMetadata
     class MyPlugin3(Plugin):
         metadata = PluginMetadata("to-unregister", "1.0", "T", "desc", "chart", dependencies=[])
     manager = PluginManager()
@@ -558,7 +559,7 @@ def test_plugin_manager_unregister_not_found():
 
 
 def test_plugin_manager_list_plugins():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
+    from vizforge.core.plugins import Plugin, PluginManager, PluginMetadata
     class ListPlugin(Plugin):
         metadata = PluginMetadata("list-plugin", "1.0", "T", "desc", "chart", dependencies=[])
     manager = PluginManager()
@@ -568,7 +569,7 @@ def test_plugin_manager_list_plugins():
 
 
 def test_plugin_manager_list_plugins_by_category():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
+    from vizforge.core.plugins import Plugin, PluginManager, PluginMetadata
     class CatPlugin(Plugin):
         metadata = PluginMetadata("cat-plugin", "1.0", "T", "desc", "connector", dependencies=[])
     manager = PluginManager()
@@ -595,7 +596,7 @@ def test_plugin_manager_trigger_nonexistent_hook():
 
 
 def test_get_plugin_manager_global():
-    from vizforge.core.plugins import get_plugin_manager, PluginManager
+    from vizforge.core.plugins import PluginManager, get_plugin_manager
     mgr = get_plugin_manager()
     assert isinstance(mgr, PluginManager)
     mgr2 = get_plugin_manager()
@@ -713,7 +714,7 @@ def test_base_chart_make_accessible():
 # ── predictive/forecaster.py ─────────────────────────────────────────────────
 
 def test_forecaster_moving_average():
-    from vizforge.predictive.forecaster import TimeSeriesForecaster, ForecastMethod
+    from vizforge.predictive.forecaster import ForecastMethod, TimeSeriesForecaster
     data = [100.0 + i * 1.5 + np.sin(i) * 5 for i in range(30)]
     f = TimeSeriesForecaster(data, method=ForecastMethod.MOVING_AVERAGE)
     result = f.forecast(periods=5)
@@ -721,7 +722,7 @@ def test_forecaster_moving_average():
 
 
 def test_forecaster_polynomial():
-    from vizforge.predictive.forecaster import TimeSeriesForecaster, ForecastMethod
+    from vizforge.predictive.forecaster import ForecastMethod, TimeSeriesForecaster
     data = [float(i ** 2) for i in range(20)]
     f = TimeSeriesForecaster(data, method=ForecastMethod.POLYNOMIAL)
     result = f.forecast(periods=5)

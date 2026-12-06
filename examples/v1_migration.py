@@ -7,11 +7,12 @@ Demonstrates backward compatibility and new features.
 100% BACKWARD COMPATIBLE - All v0.5.x code still works!
 """
 
-import pandas as pd
-import numpy as np
-
 # Import paths (update as needed)
 import sys
+
+import numpy as np
+import pandas as pd
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 

@@ -7,16 +7,14 @@ NO API required - pure statistical analysis + best practices!
 Run this file to see smart recommendations in action!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
-from vizforge.intelligence import (
-    SmartChartRecommender,
-    recommend_chart,
-    get_recommendation_report
-)
+from vizforge.intelligence import SmartChartRecommender, get_recommendation_report, recommend_chart
 
 print("=" * 80)
 print("VizForge v1.2.0 - Smart Chart Recommender v2")
@@ -45,7 +43,7 @@ def example_1_time_series():
 
     print(f"\n📊 Data: {len(df)} days, {len(df.columns)} columns")
     print(f"   Columns: {list(df.columns)}")
-    print(f"   Types: 1 datetime, 2 numeric")
+    print("   Types: 1 datetime, 2 numeric")
 
     # Get recommendations
     print("\n🔍 Getting chart recommendations...\n")
@@ -53,7 +51,7 @@ def example_1_time_series():
     recommender = SmartChartRecommender(df, verbose=True)
     recommendations = recommender.recommend(top_n=3)
 
-    print(f"\n✅ Top 3 Recommendations:\n")
+    print("\n✅ Top 3 Recommendations:\n")
 
     for i, rec in enumerate(recommendations, 1):
         print(f"{i}. {rec.chart_type.value.upper()} - {rec.confidence:.0%} confidence")
@@ -87,14 +85,14 @@ def example_2_categorical():
 
     print(f"\n📊 Data: {len(df)} records, {len(df.columns)} columns")
     print(f"   Columns: {list(df.columns)}")
-    print(f"   Types: 1 categorical, 2 numeric")
+    print("   Types: 1 categorical, 2 numeric")
 
     # Get recommendations
     print("\n🔍 Analyzing best chart types...\n")
 
     recommendations = recommend_chart(df, top_n=3, verbose=True)
 
-    print(f"\n✅ Recommended Charts:\n")
+    print("\n✅ Recommended Charts:\n")
 
     for i, rec in enumerate(recommendations, 1):
         confidence_bar = "█" * int(rec.confidence * 20)
@@ -127,7 +125,7 @@ def example_3_relationship():
     })
 
     print(f"\n📊 Data: {len(df)} observations, {len(df.columns)} numeric columns")
-    print(f"   Perfect for correlation analysis!")
+    print("   Perfect for correlation analysis!")
 
     # Get comprehensive report
     print("\n🔍 Generating comprehensive recommendation report...\n")
@@ -159,7 +157,7 @@ def example_4_distribution():
     recommender = SmartChartRecommender(df, verbose=True)
     recommendations = recommender.recommend(top_n=5)
 
-    print(f"\n✅ Top 5 Recommendations:\n")
+    print("\n✅ Top 5 Recommendations:\n")
 
     for i, rec in enumerate(recommendations, 1):
         print(f"{i}. {rec.chart_type.value.upper()} ({rec.category.value})")
@@ -199,7 +197,7 @@ def example_5_large_dataset():
     recommender = SmartChartRecommender(df, verbose=True)
     recommendations = recommender.recommend(top_n=3)
 
-    print(f"\n✅ Performance-Optimized Recommendations:\n")
+    print("\n✅ Performance-Optimized Recommendations:\n")
 
     for i, rec in enumerate(recommendations, 1):
         print(f"{i}. {rec.chart_type.value.upper()}")
@@ -229,19 +227,19 @@ def example_6_mixed_types():
     })
 
     print(f"\n📊 Data: {len(df)} days, {len(df.columns)} columns")
-    print(f"   Types: 1 datetime, 1 categorical, 3 numeric")
-    print(f"   Complex data - multiple visualization options!")
+    print("   Types: 1 datetime, 1 categorical, 3 numeric")
+    print("   Complex data - multiple visualization options!")
 
     # Get comprehensive analysis
     recommender = SmartChartRecommender(df, verbose=True)
     recommendations = recommender.recommend(top_n=5)
 
-    print(f"\n✅ Top 5 Chart Options:\n")
+    print("\n✅ Top 5 Chart Options:\n")
 
     for i, rec in enumerate(recommendations, 1):
         print(f"{i}. {rec.chart_type.value.upper()} ({rec.confidence:.0%})")
         print(f"   Category: {rec.category.value}")
-        print(f"   Scoring Breakdown:")
+        print("   Scoring Breakdown:")
         print(f"     • Data Fit:        {rec.data_fit_score:.0%}")
         print(f"     • Best Practices:  {rec.best_practice_score:.0%}")
         print(f"     • Performance:     {rec.performance_score:.0%}")
@@ -293,21 +291,21 @@ def example_8_composition():
     })
 
     print(f"\n📊 Data: {len(df)} companies, {len(df.columns)} columns")
-    print(f"   Type: Part-to-whole relationship")
+    print("   Type: Part-to-whole relationship")
 
     # Get recommendations
     recommender = SmartChartRecommender(df, verbose=True)
     recommendations = recommender.recommend(top_n=3)
 
-    print(f"\n✅ Recommendations for Part-to-Whole:\n")
+    print("\n✅ Recommendations for Part-to-Whole:\n")
 
     for i, rec in enumerate(recommendations, 1):
         print(f"{i}. {rec.chart_type.value.upper()}")
         print(f"   Confidence: {rec.confidence:.0%}")
-        print(f"   ✅ Pros:")
+        print("   ✅ Pros:")
         for pro in rec.pros[:2]:
             print(f"      • {pro}")
-        print(f"   ⚠️  Cons:")
+        print("   ⚠️  Cons:")
         for con in rec.cons[:1]:
             print(f"      • {con}")
         print()

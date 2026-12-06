@@ -7,9 +7,11 @@ Pure statistical and mathematical pattern recognition.
 Run this file to see pattern detection in action!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 from vizforge.intelligence import PatternDetector, detect_patterns, get_pattern_summary
@@ -194,7 +196,7 @@ def example_4_clusters():
     patterns = detector.detect_clusters(columns=['sales', 'cost'])
 
     if patterns:
-        print(f"\n✅ Found natural clustering!\n")
+        print("\n✅ Found natural clustering!\n")
         for pattern in patterns:
             print(f"• {pattern.description}")
             print(f"  Confidence: {pattern.confidence:.2%}")

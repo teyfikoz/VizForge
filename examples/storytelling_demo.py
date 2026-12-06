@@ -7,18 +7,18 @@ NO API required - intelligent pattern discovery!
 This is REVOLUTIONARY! Automatic story generation from data!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
-import vizforge as vz
 from vizforge.storytelling import (
-    discover_insights,
-    generate_story,
-    generate_report,
     InsightType,
-    ReportFormat,
+    discover_insights,
+    generate_report,
+    generate_story,
 )
 
 print("=" * 80)
@@ -58,7 +58,7 @@ def example_1_discovery():
     df.loc[100, 'sales'] *= 0.3  # Big drop
     df.loc[200, 'sales'] *= 2.5  # Big spike
 
-    print(f"\n📊 Sample Data: E-Commerce Sales")
+    print("\n📊 Sample Data: E-Commerce Sales")
     print(f"   Period: {n} days")
     print(f"   Columns: {list(df.columns)}")
     print(f"   Total Revenue: ${df['sales'].sum():,.2f}")
@@ -115,7 +115,7 @@ def example_2_story():
 
     df['profit'] = df['revenue'] - df['expenses']
 
-    print(f"\n📊 Sample Data: Business Metrics (6 months)")
+    print("\n📊 Sample Data: Business Metrics (6 months)")
     print(f"   Average Revenue: ${df['revenue'].mean():,.2f}/day")
     print(f"   Average Profit: ${df['profit'].mean():,.2f}/day")
 
@@ -124,7 +124,7 @@ def example_2_story():
     # GENERATE STORY - ONE LINE!
     story = generate_story(df, max_insights=8)
 
-    print(f"\n✅ Story generated!\n")
+    print("\n✅ Story generated!\n")
     print("=" * 80)
     print(f"TITLE: {story.title}")
     print("=" * 80)
@@ -185,7 +185,7 @@ def example_3_export():
 
         print("\n📄 Report preview (Markdown, first 800 chars):")
         print("-" * 80)
-        with open(md_path, 'r') as f:
+        with open(md_path) as f:
             print(f.read()[:800] + "...")
 
     except Exception as e:
@@ -222,8 +222,8 @@ def example_4_realworld():
     # Add marketing campaign effect
     df.loc[200:230, 'daily_sales'] *= 1.3  # Campaign boost
 
-    print(f"\n📊 Real-World Dataset: Annual E-Commerce Performance")
-    print(f"   Period: Full year (365 days)")
+    print("\n📊 Real-World Dataset: Annual E-Commerce Performance")
+    print("   Period: Full year (365 days)")
     print(f"   Total Sales: ${df['daily_sales'].sum():,.2f}")
     print(f"   Avg Conversion: {df['conversion_rate'].mean():.1%}")
 
@@ -237,7 +237,7 @@ def example_4_realworld():
         min_importance=0.6
     )
 
-    print(f"\n✅ Analysis complete! Key findings:\n")
+    print("\n✅ Analysis complete! Key findings:\n")
 
     # Show top 5 insights
     for i, insight in enumerate(insights[:5], 1):
@@ -253,7 +253,7 @@ def example_4_realworld():
         max_insights=10
     )
 
-    print(f"\n✅ Executive report ready!")
+    print("\n✅ Executive report ready!")
     print(f"   Insights: {len(story.insights)}")
     print(f"   Recommendations: {len(story.recommendations)}")
 
@@ -291,7 +291,7 @@ def example_5_custom():
     df['cpa'] = df['spend'] / df['conversions']
     df['roi'] = (df['revenue'] - df['spend']) / df['spend'] * 100
 
-    print(f"\n📊 Marketing Campaign Data")
+    print("\n📊 Marketing Campaign Data")
     print(f"   Campaigns: {n} runs across {len(campaigns)} channels")
     print(f"   Total Spend: ${df['spend'].sum():,.2f}")
     print(f"   Total Revenue: ${df['revenue'].sum():,.2f}")
@@ -311,7 +311,7 @@ def example_5_custom():
     print(f"   - {len(correlation_insights)} correlations between metrics")
 
     if comparison_insights:
-        print(f"\n📊 Top Campaign Comparison:")
+        print("\n📊 Top Campaign Comparison:")
         insight = comparison_insights[0]
         print(f"   {insight.description}")
 
@@ -322,7 +322,7 @@ def example_5_custom():
         max_insights=6
     )
 
-    print(f"\n📝 Marketing Report Generated:")
+    print("\n📝 Marketing Report Generated:")
     print(f"   {story.summary}")
 
 

@@ -4,10 +4,12 @@ Spirographs, Lissajous curves, fractals, L-systems — all driven by real data.
 World's first data-driven generative art library.
 """
 from __future__ import annotations
+
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from typing import Literal
 
 
 class GenerativeChart:
@@ -156,7 +158,7 @@ class GenerativeChart:
             xs[i], ys[i] = x, y
         return xs, ys
 
-    def render(self, title: str = "Generative Data Art") -> "GenerativeChart":
+    def render(self, title: str = "Generative Data Art") -> GenerativeChart:
         params = self._extract_params()
 
         dispatch = {
@@ -211,7 +213,7 @@ class GenerativeChart:
         )
         return self
 
-    def show(self) -> "GenerativeChart":
+    def show(self) -> GenerativeChart:
         if self.fig is None:
             self.render()
         self.fig.show()

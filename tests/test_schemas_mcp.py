@@ -1,5 +1,4 @@
 """Tests for vizforge schemas and MCP server tools."""
-import pytest
 
 
 class TestVizforgeSchemas:

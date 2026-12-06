@@ -9,10 +9,11 @@ Demonstrates VizForge's powerful video export capabilities:
 - Progress tracking
 """
 
-import vizforge as vz
-import pandas as pd
+
 import numpy as np
-from datetime import datetime, timedelta
+import pandas as pd
+
+import vizforge as vz
 
 
 def create_sample_data():
@@ -191,12 +192,9 @@ def demo_advanced_animation():
     print("=" * 60)
 
     from vizforge.video_export import (
-        VideoExporter,
         VideoConfig,
+        VideoExporter,
         VideoFormat,
-        AnimationEngine,
-        AnimationType,
-        FrameGenerator
     )
 
     # Create scatter plot data
@@ -314,7 +312,6 @@ def demo_animation_types():
     print("DEMO 6: Animation Types Comparison")
     print("=" * 60)
 
-    from vizforge.video_export import AnimationType
 
     animation_types = [
         ('smooth', 'Smooth (Ease In-Out Cubic)'),
@@ -372,7 +369,8 @@ def demo_performance_benchmark():
     print("=" * 60)
 
     import time
-    from vizforge.video_export import VideoExporter, VideoConfig, VideoFormat
+
+    from vizforge.video_export import VideoConfig, VideoExporter, VideoFormat
 
     # Create large dataset
     print("\n⚡ Testing with large dataset...")
@@ -409,9 +407,9 @@ def demo_performance_benchmark():
 
     elapsed = time.time() - start_time
 
-    print(f"\n📊 Performance Results:")
+    print("\n📊 Performance Results:")
     print(f"   Frames: {len(data_frames)}")
-    print(f"   Points per frame: 1000")
+    print("   Points per frame: 1000")
     print(f"   Total time: {elapsed:.2f} seconds")
     print(f"   FPS (generation): {len(data_frames) / elapsed:.1f} frames/sec")
     print(f"   Output: {output_path}")

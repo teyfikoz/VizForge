@@ -322,17 +322,17 @@ from .core.streaming import (
 # v3.5.0: Motion Design Engine — world's first data-driven motion design library
 try:
     from .motion import (
+        CinematicScene,
+        DataCinema,
         DataMorph,
+        ForceGraph,
+        FractalData,
+        GenerativeChart,
+        LissajousData,
         ParticleField,
         PhysicsLayout,
-        ForceGraph,
-        GenerativeChart,
-        SpiroData,
-        LissajousData,
-        FractalData,
-        CinematicScene,
         SceneDirector,
-        DataCinema,
+        SpiroData,
     )
     _MOTION_AVAILABLE = True
 except ImportError:

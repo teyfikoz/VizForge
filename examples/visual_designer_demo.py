@@ -4,7 +4,6 @@ VizForge Visual Designer Demo
 Demonstrates how to launch the visual chart designer web interface.
 """
 
-import vizforge as vz
 
 def demo_launch_designer():
     """Demo 1: Launch the visual designer."""

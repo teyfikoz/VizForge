@@ -4,11 +4,12 @@ Unique: each data point becomes a living particle with velocity,
 mass, and attraction/repulsion forces.
 """
 from __future__ import annotations
+
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from typing import Literal
-
 
 ParticleMode = Literal["drift", "orbit", "swarm", "explosion", "galaxy", "wave"]
 
@@ -220,7 +221,7 @@ class ParticleField:
         }
         return themes.get(self.theme, themes["cosmic"])
 
-    def simulate(self, steps: int = 90, dt: float = 0.016) -> "ParticleField":
+    def simulate(self, steps: int = 90, dt: float = 0.016) -> ParticleField:
         tc = self._theme_colors()
         frame_data = []
 
@@ -283,7 +284,7 @@ class ParticleField:
         )
         return self
 
-    def show(self) -> "ParticleField":
+    def show(self) -> ParticleField:
         if self.fig is None:
             self.simulate()
         self.fig.show()

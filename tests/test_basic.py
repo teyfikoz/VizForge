@@ -1,6 +1,5 @@
 """Basic tests for VizForge package."""
 
-import pytest
 
 
 def test_import():

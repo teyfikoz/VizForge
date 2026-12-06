@@ -7,9 +7,11 @@ NO API required - pure intelligence!
 This is REVOLUTIONARY! No other Python library has this!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 import vizforge as vz
@@ -144,7 +146,7 @@ def example_3_products():
         print(f"\n{i}. Q: '{query}'")
         try:
             chart = vz.ask(query, df)
-            print(f"   ✅ Success!")
+            print("   ✅ Success!")
         except Exception as e:
             print(f"   ❌ Error: {e}")
 
@@ -186,7 +188,7 @@ def example_4_timeseries():
         print(f"\n{i}. Q: '{query}'")
         try:
             chart = vz.ask(query, df)
-            print(f"   ✅ Success!")
+            print("   ✅ Success!")
         except Exception as e:
             print(f"   ❌ Error: {e}")
 
@@ -210,7 +212,7 @@ def example_5_interactive():
 
     df['profit'] = df['revenue'] - df['expenses']
 
-    print(f"\n📊 Sample Dataset:")
+    print("\n📊 Sample Dataset:")
     print(df.head())
 
     print("\n💡 Example questions you can ask:")

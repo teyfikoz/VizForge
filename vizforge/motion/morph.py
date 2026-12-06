@@ -3,12 +3,13 @@ DataMorph — Physics-based morphing between data states.
 Unique to VizForge: spring physics, gravity wells, magnetic attraction.
 """
 from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
 import numpy as np
 import pandas as pd
-from dataclasses import dataclass, field
-from typing import Literal, Callable
 import plotly.graph_objects as go
-
 
 EasingFn = Literal["linear", "ease-in", "ease-out", "ease-in-out",
                     "spring", "bounce", "elastic", "back"]
@@ -163,7 +164,7 @@ class DataMorph:
         frames: int = 60,
         duration: float = 1.5,
         easing: EasingFn = "spring",
-    ) -> "DataMorph":
+    ) -> DataMorph:
         """Build animated Plotly figure with physics morphing."""
         frame_duration = int(duration * 1000 / frames)
 
@@ -250,7 +251,7 @@ class DataMorph:
         )
         return self
 
-    def show(self) -> "DataMorph":
+    def show(self) -> DataMorph:
         if self.fig is None:
             self.animate()
         self.fig.show()

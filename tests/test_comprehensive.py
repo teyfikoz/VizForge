@@ -1,9 +1,8 @@
 """Comprehensive tests for VizForge — core, charts, analytics, and utilities."""
 
-import pytest
 import numpy as np
 import pandas as pd
-
+import pytest
 
 # ── Sample data fixtures ──────────────────────────────────────────────────────
 
@@ -30,7 +29,7 @@ def df_ts():
 # ── Theme system ──────────────────────────────────────────────────────────────
 
 def test_theme_default():
-    from vizforge.core.theme import Theme, DEFAULT_THEME
+    from vizforge.core.theme import DEFAULT_THEME
     assert DEFAULT_THEME.name == "default"
     assert isinstance(DEFAULT_THEME.color_palette, list)
     assert len(DEFAULT_THEME.color_palette) > 0
@@ -77,14 +76,14 @@ def test_get_theme_none():
 
 
 def test_set_theme_by_name():
-    from vizforge.core.theme import set_theme, get_theme
+    from vizforge.core.theme import set_theme
     set_theme("dark")
     # reset
     set_theme("default")
 
 
 def test_set_theme_by_object():
-    from vizforge.core.theme import set_theme, Theme
+    from vizforge.core.theme import Theme, set_theme
     custom = Theme(name="test_custom", background_color="#ff0000")
     set_theme(custom)
     # reset
@@ -98,7 +97,7 @@ def test_set_theme_invalid_type():
 
 
 def test_register_theme():
-    from vizforge.core.theme import register_theme, get_theme, Theme
+    from vizforge.core.theme import Theme, get_theme, register_theme
     custom = Theme(name="my_brand", primary_color="#ab1234")
     register_theme(custom)
     t = get_theme("my_brand")
@@ -221,8 +220,9 @@ def test_base_chart_to_dict(df_sales):
 
 
 def test_base_chart_to_json(df_sales):
-    from vizforge.charts import BarChart
     import json
+
+    from vizforge.charts import BarChart
     bar = BarChart(data=df_sales, x="category", y="sales")
     j = bar.to_json()
     assert json.loads(j) is not None
@@ -253,7 +253,7 @@ def test_base_chart_show_in_test_env(df_sales):
 # ── BarChart ──────────────────────────────────────────────────────────────────
 
 def test_bar_basic(df_sales):
-    from vizforge.charts import BarChart, bar
+    from vizforge.charts import BarChart
     b = BarChart(data=df_sales, x="category", y="sales", title="Sales")
     assert b.fig is not None
     assert len(b.fig.data) > 0
@@ -307,7 +307,7 @@ def test_bar_themes(df_sales):
 # ── LineChart ─────────────────────────────────────────────────────────────────
 
 def test_line_basic(df_ts):
-    from vizforge.charts import LineChart, line
+    from vizforge.charts import LineChart
     lc = LineChart(data=df_ts, x="date", y="value", title="Trend")
     assert lc.fig is not None
 
@@ -334,7 +334,7 @@ def test_line_factory_function(df_ts):
 # ── ScatterPlot ───────────────────────────────────────────────────────────────
 
 def test_scatter_basic(df_sales):
-    from vizforge.charts import ScatterPlot, scatter
+    from vizforge.charts import ScatterPlot
     s = ScatterPlot(data=df_sales, x="sales", y="profit", title="Sales vs Profit")
     assert s.fig is not None
 
@@ -355,7 +355,7 @@ def test_scatter_factory_function(df_sales):
 # ── PieChart ──────────────────────────────────────────────────────────────────
 
 def test_pie_basic(df_sales):
-    from vizforge.charts import PieChart, pie
+    from vizforge.charts import PieChart
     p = PieChart(data=df_sales, values="sales", names="category", title="Sales Mix")
     assert p.fig is not None
 
@@ -375,7 +375,7 @@ def test_pie_factory_function(df_sales):
 # ── Histogram ─────────────────────────────────────────────────────────────────
 
 def test_histogram_basic(df_ts):
-    from vizforge.charts import Histogram, histogram
+    from vizforge.charts import Histogram
     h = Histogram(data=df_ts, x="value", title="Distribution")
     assert h.fig is not None
 
@@ -395,7 +395,7 @@ def test_histogram_factory(df_ts):
 # ── AreaChart ─────────────────────────────────────────────────────────────────
 
 def test_area_basic(df_ts):
-    from vizforge.charts import AreaChart, area
+    from vizforge.charts import AreaChart
     a = AreaChart(data=df_ts, x="date", y="value", title="Area Chart")
     assert a.fig is not None
 
@@ -409,7 +409,7 @@ def test_area_factory(df_ts):
 # ── Heatmap ───────────────────────────────────────────────────────────────────
 
 def test_heatmap_basic():
-    from vizforge.charts import Heatmap, heatmap
+    from vizforge.charts import Heatmap
     df = pd.DataFrame(np.random.rand(5, 4), columns=["A", "B", "C", "D"])
     h = Heatmap(data=df, title="Heatmap")
     assert h.fig is not None
@@ -425,7 +425,7 @@ def test_heatmap_factory():
 # ── Boxplot ───────────────────────────────────────────────────────────────────
 
 def test_boxplot_basic(df_sales):
-    from vizforge.charts import Boxplot, boxplot
+    from vizforge.charts import Boxplot
     b = Boxplot(data=df_sales, y="sales", title="Boxplot")
     assert b.fig is not None
 
@@ -439,7 +439,7 @@ def test_boxplot_factory(df_sales):
 # ── BubbleChart ───────────────────────────────────────────────────────────────
 
 def test_bubble_basic(df_sales):
-    from vizforge.charts import BubbleChart, bubble
+    from vizforge.charts import BubbleChart
     b = BubbleChart(data=df_sales, x="sales", y="profit",
                     size="sales", title="Bubble Chart")
     assert b.fig is not None
@@ -454,7 +454,7 @@ def test_bubble_factory(df_sales):
 # ── FunnelChart ───────────────────────────────────────────────────────────────
 
 def test_funnel_basic():
-    from vizforge.charts import FunnelChart, funnel
+    from vizforge.charts import FunnelChart
     df = pd.DataFrame({
         "stage": ["Awareness", "Interest", "Desire", "Action"],
         "count": [1000, 600, 200, 80],
@@ -609,7 +609,7 @@ def test_parameter_reset():
 
 
 def test_parameter_manager():
-    from vizforge.analytics.parameters import ParameterManager, Parameter, ParameterType
+    from vizforge.analytics.parameters import Parameter, ParameterManager, ParameterType
     pm = ParameterManager()
     p = Parameter(name="my_param", param_type=ParameterType.NUMBER, default_value=1.0)
     pm.add_parameter(p)
@@ -750,8 +750,9 @@ def test_data_bin():
 # ── Core accessibility ────────────────────────────────────────────────────────
 
 def test_accessibility_apply_AA(df_sales):
-    from vizforge.core.accessibility import AccessibilityHelper
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper
     fig = go.Figure()
     # apply_accessibility takes a figure, not a chart
     try:
@@ -762,8 +763,9 @@ def test_accessibility_apply_AA(df_sales):
 
 
 def test_accessibility_apply_AAA(df_sales):
-    from vizforge.core.accessibility import AccessibilityHelper
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper
     fig = go.Figure()
     try:
         result = AccessibilityHelper.apply_accessibility(fig, "AAA")
@@ -796,8 +798,9 @@ def test_animation_engine_import():
 
 
 def test_animation_engine_transitions():
-    from vizforge.core.engine import AnimationEngine
     import plotly.graph_objects as go
+
+    from vizforge.core.engine import AnimationEngine
     fig = go.Figure()
     for t in ["smooth", "elastic", "bounce"]:
         AnimationEngine.add_transition(fig, t, 500)
@@ -858,7 +861,7 @@ def test_performance_timer():
 # ── Core plugins ──────────────────────────────────────────────────────────────
 
 def test_plugin_manager():
-    from vizforge.core.plugins import PluginManager, get_plugin_manager
+    from vizforge.core.plugins import get_plugin_manager
     pm = get_plugin_manager()
     assert pm is not None
 
@@ -957,7 +960,7 @@ def test_connector_parquet_import():
 # ── Animations ───────────────────────────────────────────────────────────────
 
 def test_easing_functions():
-    from vizforge.animations.easing import get_easing_function, EASING_FUNCTIONS
+    from vizforge.animations.easing import EASING_FUNCTIONS, get_easing_function
     for name in list(EASING_FUNCTIONS.keys())[:5]:
         fn = get_easing_function(name)
         val = fn(0.5)
@@ -980,7 +983,7 @@ def test_transitions_import():
 # ── Predictive analytics ──────────────────────────────────────────────────────
 
 def test_predictive_forecaster():
-    from vizforge.predictive.forecaster import TimeSeriesForecaster, ForecastMethod
+    from vizforge.predictive.forecaster import ForecastMethod, TimeSeriesForecaster
     data = [100 + i * 0.5 + (i % 7) * 2 for i in range(60)]
     f = TimeSeriesForecaster(data=data, method=ForecastMethod.LINEAR)
     result = f.forecast(periods=10)
@@ -995,7 +998,7 @@ def test_predictive_trend_detector():
 
 
 def test_predictive_forecast_function():
-    from vizforge.predictive.forecaster import forecast, ForecastMethod
+    from vizforge.predictive.forecaster import ForecastMethod, forecast
     data = [float(i) for i in range(50)]
     result = forecast(data, periods=5, method=ForecastMethod.AUTO)
     assert result is not None

@@ -8,18 +8,14 @@ This is REVOLUTIONARY! Time series forecasting, trend detection,
 anomaly detection, and seasonality analysis - all built-in!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
-import vizforge as vz
-from vizforge.predictive import (
-    forecast,
-    detect_trend,
-    detect_anomalies,
-    analyze_seasonality
-)
+from vizforge.predictive import analyze_seasonality, detect_anomalies, detect_trend, forecast
 
 print("=" * 80)
 print("VizForge v1.3.0 - Predictive Analytics Engine")
@@ -58,13 +54,13 @@ def example_1_forecasting():
     # FORECAST - ONE LINE!
     result = forecast(df['sales'], periods=30, method='auto')
 
-    print(f"\n✅ Forecast complete!")
+    print("\n✅ Forecast complete!")
     print(f"   Method: {result.method}")
     print(f"   Confidence: {result.confidence:.0%}")
     print(f"   MSE: {result.mse:.2f}")
     print(f"   MAE: {result.mae:.2f}")
 
-    print(f"\n📈 Predictions (first 5 days):")
+    print("\n📈 Predictions (first 5 days):")
     for i in range(min(5, len(result.predictions))):
         print(f"   Day {n+i+1}: ${result.predictions.iloc[i]:.2f} "
               f"[${result.lower_bound.iloc[i]:.2f} - ${result.upper_bound.iloc[i]:.2f}]")
@@ -159,7 +155,7 @@ def example_3_anomaly_detection():
     # DETECT ANOMALIES - ONE LINE!
     anomalies = detect_anomalies(data, method='auto', sensitivity=2.0)
 
-    print(f"\n✅ Detection complete!")
+    print("\n✅ Detection complete!")
     print(f"   Found {len(anomalies)} anomalies\n")
 
     # Show first 5 anomalies
@@ -216,7 +212,7 @@ def example_4_seasonality():
     # ANALYZE SEASONALITY - ONE LINE!
     pattern = analyze_seasonality(sales)
 
-    print(f"\n✅ Analysis complete!")
+    print("\n✅ Analysis complete!")
     print(f"   Seasonality Type: {pattern.type.value}")
     print(f"   Period: {pattern.period} days")
     print(f"   Strength: {pattern.strength:.0%}")
@@ -225,7 +221,7 @@ def example_4_seasonality():
     print(f"   Troughs found: {len(pattern.trough_indices)}")
 
     # Show decomposition stats
-    print(f"\n📊 Decomposition:")
+    print("\n📊 Decomposition:")
     print(f"   Trend component: Mean={np.mean(pattern.decomposition['trend']):.2f}")
     print(f"   Seasonal component: Amplitude={np.max(np.abs(pattern.decomposition['seasonal'])):.2f}")
     print(f"   Residual component: Std={np.std(pattern.decomposition['residual']):.2f}")
@@ -272,7 +268,7 @@ def example_5_combined():
         'sales': sales
     })
 
-    print(f"\n📊 E-Commerce Sales Data:")
+    print("\n📊 E-Commerce Sales Data:")
     print(f"   Period: {n} days (6 months)")
     print(f"   Mean daily sales: ${df['sales'].mean():.2f}")
     print(f"   Total revenue: ${df['sales'].sum():,.2f}")
@@ -303,7 +299,7 @@ def example_5_combined():
     print(f"   Anomalies found: {len(anomalies)}")
 
     if anomalies:
-        print(f"\n   Top 3 anomalies:")
+        print("\n   Top 3 anomalies:")
         for i, a in enumerate(sorted(anomalies, key=lambda x: x.score, reverse=True)[:3], 1):
             date = df.loc[a.index, 'date'].strftime('%Y-%m-%d')
             print(f"   {i}. {date}: ${a.value:.2f} (expected ${a.expected:.2f}) - {a.severity}")
@@ -314,7 +310,7 @@ def example_5_combined():
 
     forecast_result = forecast(df['sales'], periods=30, method='auto')
     print(f"   Method: {forecast_result.method}")
-    print(f"   Forecast horizon: 30 days")
+    print("   Forecast horizon: 30 days")
     print(f"   Average prediction: ${forecast_result.predictions.mean():.2f}")
     print(f"   Confidence: {forecast_result.confidence:.0%}")
 

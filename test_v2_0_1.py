@@ -3,12 +3,14 @@ Quick test for VizForge v2.0.1 - show=False default behavior.
 """
 
 import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 def test_show_default():
     """Test that show=False is the new default."""
-    import vizforge as vz
     import pandas as pd
+
+    import vizforge as vz
 
     print("\n🧪 Testing VizForge v2.0.1 - show=False default")
     print("=" * 60)
@@ -21,7 +23,7 @@ def test_show_default():
     config = vz.get_config()
     auto_show = config.get('auto_show')
     print(f"✅ Config auto_show: {auto_show}")
-    assert auto_show == False, f"Expected auto_show=False, got {auto_show}"
+    assert not auto_show, f"Expected auto_show=False, got {auto_show}"
 
     # Test 3: Line chart with default (should NOT show)
     df = pd.DataFrame({
@@ -40,7 +42,7 @@ def test_show_default():
     import inspect
     sig = inspect.signature(vz.line)
     assert 'show' in sig.parameters, "show parameter missing!"
-    assert sig.parameters['show'].default == False, "show default should be False!"
+    assert not sig.parameters['show'].default, "show default should be False!"
 
     print("\n" + "=" * 60)
     print("🎉 All tests passed! VizForge v2.0.1 is production-ready!")

@@ -12,20 +12,19 @@ NEW v1.0.0 Features Demonstrated:
 - Best practices recommendations
 """
 
-import pandas as pd
-import numpy as np
-from datetime import datetime, timedelta
-
 # Import VizForge v1.0.0 features
 import sys
+
+import numpy as np
+import pandas as pd
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 from vizforge.intelligence.chart_selector import ChartSelector
+from vizforge.intelligence.color_optimizer import ColorOptimizer
 from vizforge.intelligence.data_profiler import DataProfiler, DataQualityScorer
 from vizforge.intelligence.insights_engine import InsightsEngine
-from vizforge.intelligence.color_optimizer import ColorOptimizer
 from vizforge.intelligence.recommendation import RecommendationEngine
-
 
 # ==================== Sample Data ====================
 
@@ -175,7 +174,7 @@ def demo_data_quality_scoring():
             print(f"   - {issue}")
 
     if report.recommendations:
-        print(f"\n💡 Recommendations:")
+        print("\n💡 Recommendations:")
         for rec in report.recommendations:
             print(f"   - {rec}")
 

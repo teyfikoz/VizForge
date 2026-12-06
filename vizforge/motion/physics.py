@@ -3,10 +3,10 @@ PhysicsLayout & ForceGraph — Spring/gravity-based chart layouts.
 Data relationships become living force systems.
 """
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from typing import Literal
 
 
 class ForceNode:
@@ -64,7 +64,7 @@ class ForceGraph:
         mass: float = 1.0,
         value: float = 0.0,
         color: str = "#6B9FFF",
-    ) -> "ForceGraph":
+    ) -> ForceGraph:
         angle = self._rng.uniform(0, 2 * np.pi)
         r = self._rng.uniform(0.1, 0.9)
         self.nodes[node_id] = ForceNode(
@@ -80,7 +80,7 @@ class ForceGraph:
         target: str,
         strength: float = 1.0,
         label: str = "",
-    ) -> "ForceGraph":
+    ) -> ForceGraph:
         self.edges.append(ForceEdge(source, target, strength, label))
         return self
 
@@ -93,7 +93,7 @@ class ForceGraph:
         weight_col: str | None = None,
         node_size_col: str | None = None,
         title: str = "Network Graph",
-    ) -> "ForceGraph":
+    ) -> ForceGraph:
         g = cls(title=title)
         for _, row in df.iterrows():
             src, tgt = str(row[source_col]), str(row[target_col])
@@ -148,7 +148,7 @@ class ForceGraph:
             n.x = max(0.02, min(0.98, n.x + n.vx * dt * 60))
             n.y = max(0.02, min(0.98, n.y + n.vy * dt * 60))
 
-    def simulate(self, steps: int = 300) -> "ForceGraph":
+    def simulate(self, steps: int = 300) -> ForceGraph:
         for _ in range(steps):
             self._simulate_step()
 
@@ -207,7 +207,7 @@ class ForceGraph:
         )
         return self
 
-    def show(self) -> "ForceGraph":
+    def show(self) -> ForceGraph:
         if self.fig is None:
             self.simulate()
         self.fig.show()
@@ -238,7 +238,7 @@ class PhysicsLayout:
         self.fig: go.Figure | None = None
 
     def render(self, title: str = "Physics Layout",
-               avoid_overlap: bool = True) -> "PhysicsLayout":
+               avoid_overlap: bool = True) -> PhysicsLayout:
         if self.df.empty or self.x_col not in self.df.columns or self.y_col not in self.df.columns:
             self.fig = go.Figure(layout=go.Layout(title=title))
             return self
@@ -305,7 +305,7 @@ class PhysicsLayout:
         )
         return self
 
-    def show(self) -> "PhysicsLayout":
+    def show(self) -> PhysicsLayout:
         if self.fig is None:
             self.render()
         self.fig.show()

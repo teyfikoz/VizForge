@@ -1,8 +1,6 @@
 """Coverage boost tests for vizforge charts, analytics, utils, and core modules."""
-import pytest
 import numpy as np
 import pandas as pd
-
 
 # ── ScatterPlot ──────────────────────────────────────────────────────────────
 
@@ -290,7 +288,7 @@ def test_quick_window_percent_of_total():
 
 
 def test_aggregation_engine_add():
-    from vizforge.analytics.aggregations import AggregationEngine, Aggregation, AggregationType
+    from vizforge.analytics.aggregations import Aggregation, AggregationEngine, AggregationType
     df = pd.DataFrame({"cat": ["A", "B", "A"], "val": [10.0, 20.0, 15.0]})
     engine = AggregationEngine()
     agg = Aggregation(AggregationType.SUM, "val", group_by=["cat"])

@@ -1,7 +1,7 @@
 """Test VizForge v0.2.0 - All 12 2D Chart Types"""
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 print("=" * 60)
 print("VizForge v0.2.0 - Testing All 12 2D Chart Types")

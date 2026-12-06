@@ -1,11 +1,11 @@
 """Targeted tests to cover remaining uncovered code paths."""
-import pytest
-import pandas as pd
-import numpy as np
 import json
 import os
 import tempfile
 
+import numpy as np
+import pandas as pd
+import pytest
 
 # ── vizforge/config.py ───────────────────────────────────────────────────────
 
@@ -111,7 +111,7 @@ def test_calculated_field_get_dependencies():
 
 
 def test_calculated_field_manager_apply_all():
-    from vizforge.analytics.calculated_fields import CalculatedFieldManager, CalculatedField
+    from vizforge.analytics.calculated_fields import CalculatedField, CalculatedFieldManager
     df = pd.DataFrame({"Revenue": [100.0, 200.0], "Cost": [50.0, 80.0]})
     manager = CalculatedFieldManager()
     manager.add_field(CalculatedField("Profit", "[Revenue] - [Cost]"))
@@ -120,7 +120,7 @@ def test_calculated_field_manager_apply_all():
 
 
 def test_calculated_field_manager_get_summary():
-    from vizforge.analytics.calculated_fields import CalculatedFieldManager, CalculatedField
+    from vizforge.analytics.calculated_fields import CalculatedField, CalculatedFieldManager
     manager = CalculatedFieldManager()
     manager.add_field(CalculatedField("X", "[A] + [B]"))
     summary = manager.get_summary()
@@ -166,9 +166,10 @@ def test_expression_parser_determine_type_logical():
 # ── core/plugins.py ──────────────────────────────────────────────────────────
 
 def test_plugin_manager_discover_empty_dir():
-    from vizforge.core.plugins import PluginManager
-    from pathlib import Path
     import tempfile
+    from pathlib import Path
+
+    from vizforge.core.plugins import PluginManager
     with tempfile.TemporaryDirectory() as tmpdir:
         manager = PluginManager()
         manager.plugin_dirs = [Path(tmpdir)]  # Override with empty dir
@@ -177,9 +178,10 @@ def test_plugin_manager_discover_empty_dir():
 
 
 def test_plugin_create_template():
-    from vizforge.core.plugins import PluginManager
-    from pathlib import Path
     import tempfile
+    from pathlib import Path
+
+    from vizforge.core.plugins import PluginManager
     manager = PluginManager()
     with tempfile.TemporaryDirectory() as tmpdir:
         manager.create_plugin_template("my-plugin", "chart", Path(tmpdir))
@@ -188,7 +190,7 @@ def test_plugin_create_template():
 
 
 def test_register_plugin_global():
-    from vizforge.core.plugins import Plugin, PluginMetadata, register_plugin, get_plugin
+    from vizforge.core.plugins import Plugin, PluginMetadata, get_plugin, register_plugin
     class GlobalPlugin(Plugin):
         metadata = PluginMetadata(
             "global-test-plugin", "1.0", "T", "desc", "chart", dependencies=[]
@@ -207,8 +209,9 @@ def test_list_plugins_global():
 # ── core/accessibility.py ────────────────────────────────────────────────────
 
 def test_accessibility_apply_to_figure():
-    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     fig = go.Figure(data=[go.Scatter(x=[1, 2, 3], y=[1, 2, 3])])
     try:
         AccessibilityHelper.apply_accessibility(fig, AccessibilityLevel.AA)
@@ -259,6 +262,7 @@ def test_base_chart_add_drill_down_no_fig():
 def test_base_chart_show_sandbox():
     """Test show() in sandbox environment (MPLBACKEND set)."""
     import os
+
     from vizforge.charts import LineChart
     old = os.environ.get("MPLBACKEND")
     os.environ["MPLBACKEND"] = "Agg"  # Simulate sandbox

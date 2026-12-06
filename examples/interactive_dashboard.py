@@ -10,33 +10,24 @@ Demonstrates full interactive dashboard capabilities with:
 This shows VizForge's SUPERIOR interactivity compared to competitors.
 """
 
-import pandas as pd
-import numpy as np
-from datetime import datetime, timedelta
-import plotly.graph_objects as go
-
 # Import VizForge v1.0.0 features
 import sys
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
-from vizforge.interactive.widgets import (
-    Slider, SelectBox, MultiSelect, DateRangePicker,
-    Button, WidgetFactory
-)
-from vizforge.interactive.filters import (
-    FilterContext, RangeFilter, ListFilter, DateRangeFilter
-)
-from vizforge.interactive.actions import (
-    FilterAction, DrillDownAction, ActionManager
-)
-from vizforge.interactive.state import SessionState, get_session_state
-from vizforge.interactive.callbacks import CallbackManager
-from vizforge.dashboard.dashboard import Dashboard
-from vizforge.dashboard.builder import DashboardServer, QuickDashboard
-from vizforge.dashboard.templates import create_template
-from vizforge.analytics.hierarchies import Hierarchy, HierarchyManager
 from vizforge.analytics.calculated_fields import CalculatedField
-
+from vizforge.analytics.hierarchies import Hierarchy, HierarchyManager
+from vizforge.dashboard.builder import QuickDashboard
+from vizforge.dashboard.dashboard import Dashboard
+from vizforge.dashboard.templates import create_template
+from vizforge.interactive.actions import ActionManager, DrillDownAction, FilterAction
+from vizforge.interactive.filters import DateRangeFilter, FilterContext, ListFilter, RangeFilter
+from vizforge.interactive.state import get_session_state
+from vizforge.interactive.widgets import MultiSelect, SelectBox, Slider, WidgetFactory
 
 # ==================== Sample Data ====================
 

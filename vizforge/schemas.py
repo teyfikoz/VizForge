@@ -1,16 +1,14 @@
 """Pydantic v2 schemas for VizForge — MCP + FastAPI integration."""
 from __future__ import annotations
 
-from typing import Any, Optional
-
 from pydantic import BaseModel
 
 
 class ChartDataSchema(BaseModel):
     chart_type: str
-    title: Optional[str]
-    x_label: Optional[str]
-    y_label: Optional[str]
+    title: str | None
+    x_label: str | None
+    y_label: str | None
     data_points: int
     plotly_json: dict
     summary: str
@@ -19,8 +17,8 @@ class ChartDataSchema(BaseModel):
 class InsightSchema(BaseModel):
     insight_type: str
     description: str
-    metric: Optional[str]
-    value: Optional[float]
+    metric: str | None
+    value: float | None
     significance: str
 
 
@@ -43,8 +41,8 @@ class AnomalySchema(BaseModel):
 class ChartRecommendationSchema(BaseModel):
     recommended_type: str
     reason: str
-    x_column: Optional[str]
-    y_column: Optional[str]
+    x_column: str | None
+    y_column: str | None
     alternatives: list[str]
 
 

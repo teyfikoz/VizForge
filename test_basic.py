@@ -1,7 +1,8 @@
 """Quick test of VizForge basic functionality."""
 
-import pandas as pd
 import numpy as np
+import pandas as pd
+
 import vizforge as vz
 
 print("VizForge v" + vz.__version__)

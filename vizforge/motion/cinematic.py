@@ -6,12 +6,13 @@ dramatic reveals, Ken Burns effect on charts.
 No video library required: pure Plotly animation frames.
 """
 from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from dataclasses import dataclass, field
-from typing import Literal, Callable
-
 
 CinematicEffect = Literal[
     "zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "pan_down",
@@ -64,7 +65,7 @@ class CinematicScene:
         subtitle: str = "",
         highlight_indices: list[int] | None = None,
         color_accent: str = "#FF6B6B",
-    ) -> "CinematicScene":
+    ) -> CinematicScene:
         self.shots.append(Shot(
             name=name, data=data, effect=effect, duration=duration,
             title=title or name, subtitle=subtitle,
@@ -189,7 +190,7 @@ class CinematicScene:
             ))
         return frames
 
-    def render(self, fps: int = 24) -> "CinematicScene":
+    def render(self, fps: int = 24) -> CinematicScene:
         all_frames = []
         dispatch = {
             "cascade_bars": self._make_bar_frames,
@@ -253,7 +254,7 @@ class CinematicScene:
         )
         return self
 
-    def show(self) -> "CinematicScene":
+    def show(self) -> CinematicScene:
         if self.fig is None:
             self.render()
         self.fig.show()

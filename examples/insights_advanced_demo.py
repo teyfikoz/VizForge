@@ -7,12 +7,14 @@ Pure statistical analysis with natural language report generation.
 Run this file to see auto-insights in action!
 """
 
+import sys
+
 import numpy as np
 import pandas as pd
-import sys
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
-from vizforge.intelligence import EnhancedInsightsEngine, InsightReport
+from vizforge.intelligence import EnhancedInsightsEngine
 
 print("=" * 80)
 print("VizForge v1.2.0 - Enhanced Auto-Insights Engine v2")
@@ -296,7 +298,7 @@ def example_4_marketing():
     })
 
     print("\n📊 Data: 30 days of marketing campaigns")
-    print(f"   - 3 channels: Email, Social, Search")
+    print("   - 3 channels: Email, Social, Search")
     print(f"   - Total spend: ${total_spend.sum():.0f}")
     print(f"   - Total revenue: ${revenue.sum():.0f}")
 

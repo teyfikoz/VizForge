@@ -1,16 +1,16 @@
 """Final targeted tests to reach 90% coverage."""
-import pytest
-import pandas as pd
-import numpy as np
-import tempfile
 import os
+import tempfile
 
+import pandas as pd
+import pytest
 
 # ── core/accessibility.py ────────────────────────────────────────────────────
 
 def test_accessibility_audit_figure():
-    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     fig = go.Figure(data=[go.Scatter(x=[1, 2, 3], y=[1, 2, 3])])
     result = AccessibilityHelper.validate_accessibility(fig, AccessibilityLevel.AA)
     assert isinstance(result, dict)
@@ -19,8 +19,9 @@ def test_accessibility_audit_figure():
 
 
 def test_accessibility_audit_figure_with_issues():
-    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel
     # Figure with no title to trigger accessibility issue
     fig = go.Figure(data=[go.Scatter(x=[1], y=[1])])
     fig.update_layout(font=dict(size=8))  # Too small
@@ -29,8 +30,9 @@ def test_accessibility_audit_figure_with_issues():
 
 
 def test_accessibility_add_aria_labels():
-    from vizforge.core.accessibility import AccessibilityHelper
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper
     fig = go.Figure(data=[go.Scatter(x=[1, 2], y=[1, 2])])
     try:
         result = AccessibilityHelper.add_aria_labels(fig, "A line chart showing trends")
@@ -40,8 +42,9 @@ def test_accessibility_add_aria_labels():
 
 
 def test_accessibility_apply_colorblind_mode():
-    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel, ColorBlindMode
     import plotly.graph_objects as go
+
+    from vizforge.core.accessibility import AccessibilityHelper, AccessibilityLevel, ColorBlindMode
     fig = go.Figure(data=[go.Scatter(x=[1, 2], y=[1, 2])])
     try:
         result = AccessibilityHelper.apply_accessibility(
@@ -84,7 +87,7 @@ def test_connector_close_alias():
 
 
 def test_data_source_create():
-    from vizforge.connectors.base import DataSource, DataSourceType, ConnectionConfig
+    from vizforge.connectors.base import DataSource, DataSourceType
     conn = _make_concrete_connector()
     conn.connect()
     config = conn.config
@@ -145,8 +148,8 @@ def test_cached_connector_eviction():
 
 @pytest.mark.skipif(True, reason="pytables not installed")
 def test_hdf5_connector():
-    from vizforge.connectors.file import HDF5Connector
     from vizforge.connectors.base import ConnectionConfig, DataSourceType
+    from vizforge.connectors.file import HDF5Connector
     config = ConnectionConfig(source_type=DataSourceType.FILE)
     conn = HDF5Connector(config)
     conn.connect()
@@ -164,8 +167,8 @@ def test_hdf5_connector():
 
 
 def test_excel_connector_read_write_detailed():
-    from vizforge.connectors.file import ExcelConnector
     from vizforge.connectors.base import ConnectionConfig, DataSourceType
+    from vizforge.connectors.file import ExcelConnector
     config = ConnectionConfig(source_type=DataSourceType.FILE)
     conn = ExcelConnector(config)
     conn.connect()
@@ -198,9 +201,10 @@ def test_plugin_manager_hook_error_handling():
 
 
 def test_plugin_manager_load_from_file():
-    from vizforge.core.plugins import PluginManager, Plugin, PluginMetadata
-    from pathlib import Path
     import textwrap
+    from pathlib import Path
+
+    from vizforge.core.plugins import PluginManager
     plugin_code = textwrap.dedent("""
         from vizforge.core.plugins import Plugin, PluginMetadata
 

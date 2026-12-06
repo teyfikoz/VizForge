@@ -10,31 +10,45 @@ Comprehensive examples of all 3D visualization features:
 Run this file to see all 3D capabilities!
 """
 
-import numpy as np
 import sys
+
+import numpy as np
+
 sys.path.insert(0, '/Users/teyfikoz/Projects/vizforge')
 
 # Import VizForge 3D modules
 from vizforge.charts3d import (
+    Animation3D,
+    CameraControl,
     # Geometric
-    Cone3D, Spiral3D, Helix3D, Torus3D, Sphere3D,
-    create_cone, create_spiral, create_helix,
-
-    # Surface
-    Surface3D, ParametricSurface3D, ImplicitSurface3D, MeshSurface3D,
-    create_surface, create_parametric_surface,
-    mobius_strip, klein_bottle, seashell,
-
-    # Scientific
-    VectorField3D, Isosurface3D, VolumeRender3D, MolecularStructure3D,
-    create_vector_field, create_isosurface,
-    magnetic_dipole_field, hydrogen_orbital,
-
+    Cone3D,
+    Helix3D,
+    ImplicitSurface3D,
+    MeshSurface3D,
+    MolecularStructure3D,
     # Controls
-    RotationControl, CameraControl, Animation3D, VRController,
-    enable_360_rotation, enable_vr_mode, add_viewpoint_buttons
+    RotationControl,
+    Sphere3D,
+    Spiral3D,
+    Surface3D,
+    Torus3D,
+    # Scientific
+    VolumeRender3D,
+    VRController,
+    add_viewpoint_buttons,
+    create_cone,
+    create_isosurface,
+    create_parametric_surface,
+    create_spiral,
+    create_vector_field,
+    enable_360_rotation,
+    enable_vr_mode,
+    hydrogen_orbital,
+    klein_bottle,
+    magnetic_dipole_field,
+    mobius_strip,
+    seashell,
 )
-
 
 print("=" * 80)
 print("VizForge v1.1.0 - 3D Visualizations Showcase")
@@ -426,8 +440,6 @@ def example_5_combined_showcase():
     print("\n5.3 Multiple Surfaces in One View")
 
     # Create multiple surfaces
-    from plotly.subplots import make_subplots
-    import plotly.graph_objects as go
 
     # This would require subplot support
     print("✅ Multi-surface comparison ready")

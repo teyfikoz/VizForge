@@ -1,10 +1,9 @@
 """FastMCP server for VizForge — exposes data visualization to LLM agents."""
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
-
 from mcp.server.fastmcp import FastMCP
 
 from . import BarChart, LineChart, ScatterPlot, __version__
@@ -112,7 +111,7 @@ def create_line_chart(
 def create_scatter_plot(
     x_values: list[float],
     y_values: list[float],
-    labels: Optional[list[str]] = None,
+    labels: list[str] | None = None,
     title: str = "Scatter Plot",
     x_label: str = "X",
     y_label: str = "Y",
