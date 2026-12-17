@@ -27,12 +27,14 @@ df = pd.DataFrame({
 })
 
 # Natural language → chart (no API key)
-chart = vz.ask("Show revenue and cost trend as a line chart", df)
-chart.show()
+chart = vz.ask("Show revenue by month", df)
+print(type(chart).__name__)  # LineChart
+# chart.show()  # opens the interactive Plotly chart
 
 # Forecast next 3 months
 fc = vz.forecast(df["revenue"], periods=3)
-fc.show()
+print(fc.method)  # Moving Average
+print(fc.predictions.tolist())  # [172.0, 172.0, 172.0]
 
 # Auto-discover insights
 insights = vz.discover_insights(df)
@@ -64,7 +66,10 @@ for ins in insights:
 
 GBM classifier trained on 50K samples recommends the best chart type based on your dataset's
 structure. Complements the existing rule-based `Chart Reasoning` engine with an ML layer.
+Requires `onnxruntime` and `huggingface_hub` (the model is downloaded on first use); without them
+`recommend()` falls back to a rule-based answer (`{"recommended": ..., "source": "rule_based"}`).
 
+<!-- readme-test: skip -->
 ```python
 from vizforge.ml_model import ChartRecommenderLoader
 
@@ -77,16 +82,16 @@ result = loader.recommend(
     n_rows=365,
     has_time_series=True,
 )
-print(result["recommended"])   # 'line'
-print(result["alternatives"])  # ['area', 'bar', 'scatter']
+print(result["recommended"])   # line
+print(result["alternatives"])  # ['bar', 'area', 'heatmap']
 
 # Geographic data
 result = loader.recommend(n_numeric_cols=3, has_geo=True, n_rows=200)
-print(result["recommended"])   # 'map'
+print(result["recommended"])   # map
 
 # High-dimensional numeric data
 result = loader.recommend(n_numeric_cols=12, n_categorical_cols=0, n_rows=5000)
-print(result["recommended"])   # 'heatmap'
+print(result["recommended"])   # scatter
 ```
 
 **Model details:**
@@ -105,18 +110,22 @@ print(result["recommended"])   # 'heatmap'
 import vizforge as vz
 import pandas as pd
 
-df = pd.read_csv("sales.csv")
+df = pd.DataFrame({
+    "month":   ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "revenue": [120, 145, 132, 178, 195, 210],
+    "cost":    [80, 92, 88, 101, 110, 118],
+})
 
-# Ask questions in plain English
-vz.ask("Show top 10 products by revenue as a bar chart", df).show()
-vz.ask("Plot monthly sales trend with forecast", df).show()
-vz.ask("Compare Q1 vs Q2 performance", df).show()
-vz.ask("Which region had the highest growth?", df).show()
+# Ask questions in plain English — each call returns a VizForge chart object
+chart = vz.ask("Show top 3 months by revenue as a bar chart", df)
+print(type(chart).__name__)  # BarChart
+chart = vz.ask("Compare revenue and cost by month", df)
+print(type(chart).__name__)  # LineChart
 
 # NLQ Engine directly
 nlq = vz.NLQEngine(df)
-result = nlq.ask("Show correlation between price and sales")
-result.show()  # returns a chart object — call .show() to render
+result = nlq.ask("Show correlation between revenue and cost")
+# result.show()  # call .show() to render the chart
 ```
 
 ---
@@ -132,30 +141,32 @@ df = pd.DataFrame({
     "value": [100 + i * 0.3 + (i % 30) * 5 for i in range(365)],
 })
 
-# Forecast next 90 days
+# Forecast next 90 days (ForecastResult: predictions + confidence interval)
 fc = vz.forecast(df["value"], periods=90)
-fc.show()  # chart with confidence intervals
+print(fc.method)             # Exponential Smoothing
+print(len(fc.predictions))   # 90
+print(fc.lower_bound.iloc[0] <= fc.predictions.iloc[0] <= fc.upper_bound.iloc[0])  # True
 
-# Use forecaster directly
-forecaster = vz.TimeSeriesForecaster(method="auto")
-forecaster.fit(df, "date", "value")
-future = forecaster.predict(90)
-print(future[["date", "predicted", "lower", "upper"]].tail())
+# Use the forecaster directly
+from vizforge.predictive.forecaster import ForecastMethod
+
+forecaster = vz.TimeSeriesForecaster(df["value"], method=ForecastMethod.LINEAR)
+future = forecaster.forecast(periods=30)
+print(future.method)  # Linear Regression
 
 # Trend detection
 trend = vz.detect_trend(df["value"])
-print(trend.trend_type)    # TrendType.UPWARD
-print(trend.slope)         # 0.32
-print(trend.confidence)    # 0.94
+print(trend.trend_type)    # TrendType.FLAT
+print(len(trend.turning_points))  # 24
 
-# Anomaly detection
-anomalies = vz.detect_anomalies(df, "value", method="zscore", threshold=3.0)
-anomalies.show()
+# Anomaly detection (returns a list of Anomaly objects)
+anomalies = vz.detect_anomalies(df["value"], method="zscore", sensitivity=3.0)
+print(len(anomalies))  # 0
 
 # Seasonality analysis
-season = vz.analyze_seasonality(df, "value")
-print(season.dominant_period)  # 30 (monthly cycle)
-print(season.strength)         # 0.78
+season = vz.analyze_seasonality(df["value"])
+print(season.period)          # 30
+print(season.type)            # SeasonalityType.MONTHLY
 ```
 
 ---
@@ -164,25 +175,29 @@ print(season.strength)         # 0.78
 
 ```python
 import vizforge as vz
+import pandas as pd
 
-df = pd.read_csv("quarterly_report.csv")
+df = pd.DataFrame({
+    "month":   ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "revenue": [120, 145, 132, 178, 195, 210],
+    "cost":    [80, 92, 88, 101, 110, 118],
+})
 
 # Discover insights automatically
 insights = vz.discover_insights(df)
 for ins in insights:
-    print(f"[{ins.type:15s}] {ins.description}")
-    print(f"  Evidence: {ins.evidence}")
-    print(f"  Confidence: {ins.confidence:.0%}")
-# [trend          ] Revenue grew 23% over the past 4 quarters
-#   Evidence: Linear regression slope = 42.3k/quarter, p=0.003
-#   Confidence: 94%
+    print(f"[{ins.type.value:12s}] {ins.title}: {ins.description}")
+    print(f"  Importance: {ins.importance:.0%}")
+# [correlation ] Revenue ↔ Cost: 'revenue' and 'cost' are very strong positively correlated (r = 0.99). ...
+#   Importance: 84%
 
-# Generate narrative story
+# Generate a narrative story (DataStory: title, summary, narrative, insights, recommendations)
 story = vz.generate_story(df, title="Q2 2026 Performance Report")
-print(story)   # human-readable narrative with statistics
+print(story.title)    # Q2 2026 Performance Report
+print(story.summary)  # human-readable narrative with statistics
 
-# Full HTML report (charts + narrative + recommendations)
-report = vz.generate_report(df, format="html", output="report.html")
+# Full HTML report (narrative + insights + recommendations)
+# vz.generate_report(story, "report.html")
 ```
 
 ---
@@ -192,7 +207,7 @@ report = vz.generate_report(df, format="html", output="report.html")
 ```python
 import vizforge as vz
 
-# Detect misleading visualization patterns
+# Detect misleading visualization patterns (uses `df` from the examples above)
 detector = vz.VisualBiasDetector()
 report: vz.BiasReport = detector.analyze_chart({
     "data":       df["revenue"].values,
@@ -203,8 +218,9 @@ report: vz.BiasReport = detector.analyze_chart({
 for bias in report.detected_biases:
     print(f"  [{bias['severity'].upper()}] {bias['explanation']}")
     print(f"  Recommendation: {bias['recommendation']}")
-# [HIGH] Y-axis doesn't start at zero (truncated by 79%), exaggerating differences
-#   Recommendation: Start Y-axis at 0 or clearly label the axis break
+print(report.severity)  # high
+# [HIGH] Y-axis doesn't start at zero (truncated by 105.6%), exaggerating differences
+#   Recommendation: Start y-axis at zero for bar charts
 ```
 
 ---
@@ -213,6 +229,12 @@ for bias in report.detected_biases:
 
 ```python
 import vizforge as vz
+import pandas as pd
+
+df = pd.DataFrame({
+    "date":    pd.date_range("2024-01-01", periods=365),
+    "revenue": [100 + i * 0.3 + (i % 30) * 5 for i in range(365)],
+})
 
 engine = vz.ChartReasoningEngine()
 decision: vz.ChartDecision = engine.decide(
@@ -220,10 +242,10 @@ decision: vz.ChartDecision = engine.decide(
     x_col="date", y_col="revenue",
     intent="How has revenue changed over time?"
 )
-print(decision.recommended)   # "line"
-print(decision.confidence)    # 0.94
-print(decision.reasoning)     # "Time series with continuous y → line chart optimal"
-print(decision.alternatives)  # list of alternative chart types with scores
+print(decision.recommended)   # line
+print(decision.confidence)    # 0.8
+print(decision.reasoning[3])  # Recommended: line (confidence: 0.80)
+print(decision.alternatives)  # [{'type': 'area', 'score': 0.8}, {'type': 'heatmap', 'score': 0.7}, {'type': 'treemap', 'score': 0.7}]
 ```
 
 ---
@@ -233,17 +255,20 @@ print(decision.alternatives)  # list of alternative chart types with scores
 ```python
 import vizforge as vz
 
-dashboard = vz.create_dashboard(title="Sales Dashboard", theme="dark")
+sales = pd.DataFrame({
+    "month":   ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "revenue": [120, 145, 132, 178, 195, 210],
+})
 
-dashboard.add(vz.KPICard(label="Total Revenue", value=1_240_000, delta=0.18))
-dashboard.add(vz.KPICard(label="Customers", value=8_420, delta=0.07))
-dashboard.add(vz.ChartComponent(chart=revenue_line_chart, title="Revenue Trend"))
-dashboard.add(vz.ChartComponent(chart=region_bar_chart, title="By Region"))
-dashboard.add(vz.FilterComponent(column="region", label="Filter by Region"))
-dashboard.add(vz.TextComponent("Analysis: Revenue growth accelerated in Q2."))
+dashboard = vz.create_dashboard(title="Sales Dashboard", rows=2, cols=2, theme="dark")
 
-dashboard.show()              # interactive HTML
-dashboard.export("dashboard.html")
+dashboard.add_kpi("Total Revenue", 1_240_000, row=1, col=1, delta=0.18)
+dashboard.add_kpi("Customers", 8_420, row=1, col=2, delta=0.07)
+dashboard.add_chart(vz.ask("Show revenue by month", sales), row=2, col=1, title="Revenue Trend")
+dashboard.add_text("Analysis: Revenue growth accelerated in Q2.", row=2, col=2)
+
+# dashboard.show()                  # interactive HTML
+# dashboard.export("dashboard.html")
 ```
 
 ---
@@ -252,50 +277,60 @@ dashboard.export("dashboard.html")
 
 ```python
 import vizforge as vz
+import pandas as pd
 
-# PostgreSQL
-conn = vz.connect("postgresql", host="localhost", db="sales", user="admin", password="...")
-df = conn.query("SELECT month, revenue FROM sales WHERE year=2026")
-
-# S3 / Parquet
-s3 = vz.connect("s3", bucket="my-data", key="reports/q2.parquet")
-df = s3.read()
-
-# REST API
-api = vz.connect("rest", url="https://api.example.com/data", headers={"Authorization": "Bearer ..."})
-df = api.fetch(endpoint="/metrics?period=30d")
-
-# Excel
-xl = vz.connect("excel", path="data.xlsx", sheet="Q2")
-df = xl.read()
+# SQLite (built in, no extra dependencies)
+db = vz.connect("sqlite", path=":memory:")
+db.write(pd.DataFrame({"month": ["Jan", "Feb"], "revenue": [120, 145]}), table="sales")
+df = db.query("SELECT month, revenue FROM sales WHERE revenue > 130")
+print(df["month"].tolist())  # ['Feb']
 
 # List available connectors
 print(vz.list_connectors())
-# ['postgresql', 'mysql', 'sqlite', 'mongodb', 's3', 'gcs', 'azure_blob',
-#  'rest', 'graphql', 'excel', 'parquet', 'hdf5', 'html_table', 'web_scraper']
+# {'Databases': ['postgresql', 'mysql', 'sqlite', 'mongodb'], 'Cloud Storage': ['s3', 'gcs', 'azure'],
+#  'APIs': ['rest', 'graphql'], 'Files': ['excel', 'parquet', 'hdf5'], 'Web': ['html', 'web']}
+```
+
+Remote sources need a reachable server/credentials and the `vizforge[connectors]` extra:
+
+<!-- readme-test: skip -->
+```python
+import vizforge as vz
+
+# PostgreSQL
+conn = vz.connect("postgresql", host="localhost", database="sales", username="admin", password="...")
+df = conn.query("SELECT month, revenue FROM sales WHERE year=2026")
+
+# S3 / Parquet
+s3 = vz.connect("s3", bucket="my-data", username="AWS_KEY", password="AWS_SECRET")
+df = s3.read(key="reports/q2.parquet", file_type="parquet")
+
+# REST API
+api = vz.connect("rest", url="https://api.example.com", api_key="...")
+df = api.read(endpoint="/metrics", params={"period": "30d"})
+
+# Excel
+xl = vz.connect("excel", path="data.xlsx")
+df = xl.read(sheet_name="Q2")
 ```
 
 ---
 
 ## Video Export (Animated Charts)
 
+Requires `pip install "vizforge[video,export]"` (Pillow + kaleido) and `ffmpeg` on your PATH.
+
+<!-- readme-test: skip -->
 ```python
 import vizforge as vz
 
-chart = vz.ask("Show monthly revenue as animated bar race", df)
+chart = vz.ask("Show revenue by month", df)
 
-# Export to video
-vz.export_video(
-    chart,
-    output="revenue_race.mp4",
-    format="mp4",
-    fps=30,
-    duration=15,
-    animation=vz.AnimationType.BAR_RACE,
-)
+# Export to video (pass data_frames to animate between data states)
+vz.export_video(chart, "revenue.mp4", format="mp4", fps=30)
 
 # GIF for social media
-vz.export_video(chart, output="preview.gif", format="gif", fps=15, duration=5)
+vz.export_video(chart, "preview.gif", format="gif", fps=15, width=800, height=450)
 ```
 
 ---
@@ -303,36 +338,45 @@ vz.export_video(chart, output="preview.gif", format="gif", fps=15, duration=5)
 ## Plugin System
 
 ```python
+import pandas as pd
+import plotly.graph_objects as go
 import vizforge as vz
 from vizforge import ChartPlugin, PluginMetadata
 
 class WaterfallChart(ChartPlugin):
-    metadata = PluginMetadata(name="waterfall", version="1.0.0", author="me")
+    metadata = PluginMetadata(
+        name="waterfall", version="1.0.0", author="me",
+        description="Waterfall chart", category="chart", dependencies=[],
+    )
 
-    def render(self, df, x, y, **kwargs):
-        # ... build waterfall chart ...
-        return figure
+    def render(self, data, x, y, **kwargs):
+        return go.Figure(go.Waterfall(x=data[x], y=data[y]))
 
-vz.register_plugin(WaterfallChart)
-chart = vz.get_plugin("waterfall").render(df, x="category", y="change")
-print(vz.list_plugins())
+vz.register_plugin(WaterfallChart())  # register an instance
+steps = pd.DataFrame({"category": ["Start", "Sales", "Costs"], "change": [100, 40, -25]})
+fig = vz.get_plugin("waterfall").render(steps, x="category", y="change")
+print([p.name for p in vz.list_plugins()])  # e.g. ['waterfall']
+print(type(fig).__name__)  # Figure
 ```
 
 ---
 
 ## Data Streaming
 
+<!-- readme-test: skip -->
 ```python
+import sqlalchemy
 import vizforge as vz
 
 # Stream from large file without loading into memory
 stream = vz.stream_from_file("giant_log.csv", chunk_size=10_000)
-chart = vz.StreamingChart(stream, chart_type="line", x="timestamp", y="value")
-chart.show()  # renders progressively as data loads
+chart = vz.StreamingChart("line", stream)
+chart.show(x="timestamp", y="value")  # renders progressively as data loads
 
-# Stream from database
+# Stream from database (any connection pandas.read_sql accepts)
+engine = sqlalchemy.create_engine("postgresql://...")
 db_stream = vz.stream_from_database(
-    "postgresql://...",
+    engine,
     query="SELECT ts, price FROM ticks ORDER BY ts",
     chunk_size=50_000,
 )
@@ -346,20 +390,22 @@ db_stream = vz.stream_from_database(
 import vizforge as vz
 
 # Built-in themes
-vz.set_theme("dark")       # dark background
-vz.set_theme("minimal")    # clean, white
-vz.set_theme("corporate")  # blue/grey business style
-vz.set_theme("colorblind") # WCAG 2.1 AA accessible palette
+vz.set_theme("dark")        # dark background
+vz.set_theme("minimal")     # clean, white
+vz.set_theme("corporate")   # blue/grey business style
+vz.set_theme("scientific")  # publication style
 
 # Register custom theme
-vz.register_theme("mybrand", {
-    "background": "#0D0D0D",
-    "primary":    "#FF6B35",
-    "font_family": "Inter, sans-serif",
-})
+vz.register_theme(vz.Theme(
+    name="mybrand",
+    background_color="#0D0D0D",
+    primary_color="#FF6B35",
+    font_family="Inter, sans-serif",
+))
 vz.set_theme("mybrand")
 
-print(vz.list_themes())
+print(vz.list_themes()[-1])  # mybrand
+vz.set_theme("default")
 ```
 
 ---
@@ -369,15 +415,17 @@ print(vz.list_themes())
 ```python
 import vizforge as vz
 
-engine = vz.SyntheticVisualizationEngine()
 config = vz.SyntheticVizConfig(
-    rows=1000,
-    columns=["date", "revenue", "cost", "region"],
-    trend="upward",
-    seasonality="monthly",
+    n_points=1000,
+    trend=0.05,        # slope per step
+    seasonality=2.0,   # seasonal amplitude
     noise=0.1,
+    anomaly_rate=0.05,
 )
-df = engine.generate(config)
+engine = vz.SyntheticVisualizationEngine(config)
+df = engine.generate_time_series()
+print(df.shape)          # (1000, 3)
+print(list(df.columns))  # ['t', 'value', 'is_anomaly']
 ```
 
 ---

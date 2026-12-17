@@ -4,12 +4,18 @@ Frame generator for video exports.
 Manages frame generation, interpolation, and caching for video creation.
 """
 
+from __future__ import annotations
+
 import io
 import os
 from collections.abc import Callable
 
 import pandas as pd
-from PIL import Image
+
+try:  # Pillow is optional (vizforge[video]); only needed when frames are rendered
+    from PIL import Image
+except ImportError:  # pragma: no cover - exercised in a clean env without Pillow
+    Image = None
 
 
 class FrameGenerator:
@@ -31,6 +37,10 @@ class FrameGenerator:
             height: Frame height in pixels
             dpi: Dots per inch for rendering
         """
+        if Image is None:
+            raise ImportError(
+                "Video export requires Pillow. Install it with: pip install 'vizforge[video]'"
+            )
         self.chart = chart
         self.width = width
         self.height = height

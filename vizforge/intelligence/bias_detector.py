@@ -278,10 +278,14 @@ class VisualBiasDetector:
         """
         detected_biases = []
 
+        data = chart_metadata.get("data")
+        if data is None:
+            data = np.array([])
+
         # Run all bias detectors
         detectors = [
             self.detect_axis_truncation(
-                chart_metadata.get("data") or np.array([]),
+                data,
                 chart_metadata.get("axis_min", 0),
                 chart_metadata.get("axis_max", 100)
             ),

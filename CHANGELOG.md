@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.7.1] - 2026-12-17
+
+### Fixed
+- `import vizforge` no longer fails on a clean install without Pillow: `video_export.frame_generator` imports PIL lazily; `FrameGenerator` raises a clear `ImportError` pointing to `vizforge[video]`.
+- `VisualBiasDetector.analyze_chart()` crashed with `ValueError` when `data` was a NumPy array (array truth-value check).
+- `detect_anomalies(method="moving_average")` / `analyze_seasonality()` crashed on pandas 3 (`fillna(method=...)` removed) — now use `.bfill()` / `.ffill()`.
+
+### Docs
+- README examples rewritten to match the real API (dashboard `add_kpi`/`add_chart`, connectors, plugins, themes, streaming, synthetic data, forecasting, chart reasoning) and are now executed by `tests/test_readme_examples.py`.
+
 ## [3.4.2] - 2026-12-05
 
 ### 🐛 BUG FIXES: 10 Structural Bugs (Gemini 4-Agent Audit)

@@ -92,7 +92,7 @@ class SeasonalityAnalyzer:
             raise ValueError("Need at least 6 data points for seasonality analysis")
 
         # Handle missing values
-        self.data = pd.Series(self.data).fillna(method='ffill').fillna(method='bfill').values
+        self.data = pd.Series(self.data).ffill().bfill().values
 
     def analyze(self) -> SeasonalPattern:
         """
@@ -229,7 +229,7 @@ class SeasonalityAnalyzer:
             window = 2
 
         trend = pd.Series(self.data).rolling(window=window, center=True).mean()
-        trend = trend.fillna(method='bfill').fillna(method='ffill').values
+        trend = trend.bfill().ffill().values
 
         return trend
 

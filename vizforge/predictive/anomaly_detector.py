@@ -249,8 +249,8 @@ class AnomalyDetector:
         ma_std = pd.Series(self.data).rolling(window=window, center=True).std()
 
         # Fill NaN values
-        ma = ma.fillna(method='bfill').fillna(method='ffill')
-        ma_std = ma_std.fillna(method='bfill').fillna(method='ffill')
+        ma = ma.bfill().ffill()
+        ma_std = ma_std.bfill().ffill()
 
         # Calculate deviation from moving average
         deviation = np.abs(self.data - ma.values)
